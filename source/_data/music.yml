@@ -1,5 +1,7 @@
 enabled: true
 autoplay: false
 loop: all
-tracks: []
-
+tracks:
+  - title: 关于郑州的记忆
+    artist: 翻唱
+    file: https://picture946.oss-cn-beijing.aliyuncs.com/blog/music/2026/12/20261207-1796656974592-363441d0.mp3

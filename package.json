@@ -11,6 +11,7 @@
     "check": "node tools/check-site.cjs",
     "test": "node --test tools/moments.test.cjs",
     "server": "node ./node_modules/hexo-cli/bin/hexo server",
+    "studio": "node tools/media-studio.cjs",
     "deploy": "node ./node_modules/hexo-cli/bin/hexo deploy"
   },
   "dependencies": {

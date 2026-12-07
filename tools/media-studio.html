@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>匿名邮客 · 媒体管理台</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f6;
+      --border: #e2e6ec;
+      --text: #1c2430;
+      --muted: #647082;
+      --accent: #2f6feb;
+      --accent-hover: #1f5ad1;
+      --danger: #d9383a;
+      --danger-soft: #fdeeee;
+      --ok: #1b8a4b;
+      --ok-soft: #eaf8f0;
+      --warn: #b4690e;
+      --warn-soft: #fff6e6;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(20, 30, 45, 0.05);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.danger {
+      color: var(--danger);
+      border-color: #f3c6c6;
+      background: var(--danger-soft);
+    }
+    .btn.sm { padding: 5px 9px; font-size: 12px; }
+
+    /* Albums Grid */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .album-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+    }
+    .album-card:hover { border-color: #b7c8eb; transform: translateY(-1px); }
+    .album-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.12); }
+    .album-cover {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+    .album-info { padding: 12px 14px; }
+    .album-info h3 { margin: 0 0 4px; font-size: 15px; }
+    .album-meta { font-size: 12px; color: var(--muted); }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47, 111, 235, 0.12);
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed #c4d0e2;
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      background: #fafcff;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin: 14px 0;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: #f0f5ff;
+    }
+    .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+    /* Photo Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .photo-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+    .photo-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-2);
+      cursor: zoom-in;
+    }
+    .photo-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(28, 36, 48, 0.78);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .photo-actions {
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: space-between;
+    }
+
+    /* Inline Add URL row */
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .inline-row input {
+      flex: 1;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Music Player */
+    .player-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #1d2635, #2b3a52);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+    .player-bar img {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .player-meta { min-width: 160px; flex: 1; }
+    .player-meta .t { font-weight: 700; font-size: 15px; }
+    .player-meta .a { font-size: 12px; opacity: 0.78; }
+    .player-bar audio { flex: 2; min-width: 240px; height: 36px; }
+
+    .track-list { display: flex; flex-direction: column; gap: 10px; }
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      flex-wrap: wrap;
+    }
+    .track-item img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+    .track-info { flex: 1; min-width: 180px; }
+    .track-info .name { font-weight: 600; font-size: 14px; }
+    .track-info .url {
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .track-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .switch-row {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Toast & Modal */
+    .toast-wrap {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1c2430;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      max-width: 360px;
+    }
+    .toast.ok { background: var(--ok); }
+    .toast.err { background: var(--danger); }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 22, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .tips {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    .tips ul { margin: 6px 0 0; padding-left: 18px; }
+    .tips li { margin-bottom: 4px; }
+    .progress-text {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>匿名邮客 · 媒体管理台</span>
+      </div>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="albums">相册管理</button>
+        <button class="tab-btn" data-tab="music">音乐播放器</button>
+        <button class="tab-btn" data-tab="oss">阿里云 OSS 配置</button>
+      </nav>
+      <div class="header-actions">
+        <span id="ossBadge" class="badge warn" title="点击配置阿里云 OSS">未配置 OSS</span>
+        <button id="buildBtn" class="btn">构建并校验</button>
+        <button id="publishBtn" class="btn primary">推送上线</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 相册管理 -->
+    <section id="panel-albums" class="panel active">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>我的相册</h2>
+            <div class="muted">直接同步到 <code>source/_data/albums.yml</code>，点击相册卡片可编辑或上传高清照片</div>
+          </div>
+          <button id="newAlbumBtn" class="btn primary">+ 新建相册</button>
+        </div>
+        <div id="albumGrid" class="album-grid"></div>
+      </div>
+
+      <div id="albumEditorCard" class="card" style="display:none;">
+        <div class="section-head">
+          <h2 id="editorHeading">编辑相册</h2>
+          <div style="display:flex; gap:8px;">
+            <button id="saveAlbumBtn" class="btn primary">保存相册信息</button>
+            <button id="deleteAlbumBtn" class="btn danger">删除相册</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="albumTitle">相册名称</label>
+            <input id="albumTitle" placeholder="例如：秋日海边散步">
+          </div>
+          <div class="field">
+            <label for="albumSlug">页面地址 (slug，仅小写英文/数字/连字符)</label>
+            <input id="albumSlug" placeholder="例如：autumn-coast-2026">
+          </div>
+          <div class="field">
+            <label for="albumDate">日期</label>
+            <input id="albumDate" type="date">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="albumDesc">相册简介（可选）</label>
+          <textarea id="albumDesc" placeholder="写一段关于这组照片的记忆..."></textarea>
+        </div>
+
+        <div id="photoDropzone" class="dropzone">
+          <strong>点击选择或拖拽高清照片到此处上传到阿里云 OSS</strong>
+          <span class="muted">支持多选（单个相册最多 24 张），上传完成后自动生成 https 直链并写入博客相册</span>
+          <input id="photoFileInput" type="file" accept="image/*" multiple hidden>
+          <div id="photoUploadProgress" class="progress-text"></div>
+        </div>
+
+        <div class="inline-row">
+          <input id="manualPhotoUrl" placeholder="或者手动粘贴已有图片直链（https://... 或 /img/...）">
+          <button id="addManualPhotoBtn" class="btn">添加图片链接</button>
+        </div>
+
+        <div id="photoGrid" class="photo-grid"></div>
+      </div>
+    </section>
+
+    <!-- 音乐播放器 -->
+    <section id="panel-music" class="panel">
+      <div class="player-bar">
+        <img id="playerCover" src="/img/avatar.svg" alt="封面">
+        <div class="player-meta">
+          <div id="playerTitle" class="t">未选择曲目</div>
+          <div id="playerArtist" class="a">点击下方歌单中的「试听」播放</div>
+        </div>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>播放器全局设置</h2>
+          <button id="saveMusicSettingsBtn" class="btn primary">保存设置</button>
+        </div>
+        <div class="switch-row">
+          <label class="switch-label">
+            <input id="musicEnabled" type="checkbox"> 显示底部播放器
+          </label>
+          <label class="switch-label">
+            <input id="musicAutoplay" type="checkbox"> 尝试自动播放
+          </label>
+          <div class="field" style="flex-direction:row; align-items:center; gap:8px;">
+            <label for="musicLoop" style="margin:0;">循环模式</label>
+            <select id="musicLoop" style="width:auto;">
+              <option value="all">列表循环 (all)</option>
+              <option value="one">单曲循环 (one)</option>
+              <option value="none">不循环 (none)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>上传新曲目到阿里云 OSS</h2>
+            <div class="muted">支持 mp3 / m4a / ogg / wav / aac，上传后自动写入 <code>source/_data/music.yml</code></div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="trackTitle">曲目名称</label>
+            <input id="trackTitle" placeholder="选择音频后会自动填充文件名">
+          </div>
+          <div class="field">
+            <label for="trackArtist">作者 / 演唱者（可选）</label>
+            <input id="trackArtist" placeholder="例如：周杰伦">
+          </div>
+          <div class="field">
+            <label for="trackAudioFile">音频文件（上传到 OSS）</label>
+            <input id="trackAudioFile" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac">
+          </div>
+          <div class="field">
+            <label for="trackCoverFile">封面图片（可选，上传到 OSS）</label>
+            <input id="trackCoverFile" type="file" accept="image/*">
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <button id="uploadTrackBtn" class="btn primary">上传并加入歌单</button>
+          <span id="musicUploadProgress" class="progress-text" style="margin:0;"></span>
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:18px 0;">
+        <div class="muted" style="margin-bottom:8px;">或者直接添加已有的音频直链：</div>
+        <div class="inline-row">
+          <input id="manualTrackTitle" placeholder="曲目名称">
+          <input id="manualTrackArtist" placeholder="作者（可选）">
+          <input id="manualTrackUrl" placeholder="音频直链（https://... 或 /music/...）">
+          <button id="addManualTrackBtn" class="btn">加入歌单</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>当前歌单 (<span id="trackCount">0</span>)</h2>
+        </div>
+        <div id="trackList" class="track-list"></div>
+      </div>
+    </section>
+
+    <!-- 阿里云 OSS 配置 -->
+    <section id="panel-oss" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>阿里云 OSS 图床配置</h2>
+            <div class="muted">配置仅保存在本机 <code>.env.oss.json</code>（已加入 <code>.gitignore</code>，绝不会提交到 GitHub）</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="testOssBtn" class="btn">测试连接</button>
+            <button id="saveOssBtn" class="btn primary">保存配置</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="ossRegion">Region / Endpoint（地域节点）</label>
+            <input id="ossRegion" placeholder="例如：oss-cn-hangzhou 或 oss-cn-beijing">
+          </div>
+          <div class="field">
+            <label for="ossBucket">Bucket 名称</label>
+            <input id="ossBucket" placeholder="例如：my-blog-media">
+          </div>
+          <div class="field">
+            <label for="ossKeyId">AccessKey ID</label>
+            <input id="ossKeyId" placeholder="LTAI5t...">
+          </div>
+          <div class="field">
+            <label for="ossKeySecret">AccessKey Secret</label>
+            <input id="ossKeySecret" type="password" placeholder="填写新密钥（已保存时留空则保持不变）">
+          </div>
+          <div class="field">
+            <label for="ossDomain">自定义加速域名（可选）</label>
+            <input id="ossDomain" placeholder="例如：https://img.example.com（留空则使用 OSS 默认域名）">
+          </div>
+          <div class="field">
+            <label for="ossPrefix">存储目录前缀（可选）</label>
+            <input id="ossPrefix" placeholder="默认：blog">
+          </div>
+        </div>
+
+        <div class="tips">
+          <strong>阿里云 OSS 控制台确认清单：</strong>
+          <ul>
+            <li><strong>读写权限</strong>：Bucket 需为「公共读」（或通过自定义 CDN 域名公开访问），博客访客才能直接加载图片和音频。</li>
+            <li><strong>HTTPS 直链</strong>：博客运行在 <code>https://dh946.github.io</code>，自定义域名请开启 HTTPS 证书。</li>
+            <li><strong>音频跨域 (CORS)</strong>：如果上传音频给音乐播放器使用，建议在 OSS 控制台 → 数据安全 → 跨域设置中，添加来源 <code>*</code>（或 <code>https://dh946.github.io</code>）、允许方法 <code>GET</code>。</li>
+            <li><strong>安全建议</strong>：推荐在阿里云 RAM 控制台创建一个仅拥有该 Bucket 读写权限的子账号 AccessKey，避免使用主账号密钥。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox">
+    <img id="lightboxImg" src="" alt="预览">
+  </div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    const state = {
+      config: null,
+      albums: [],
+      selectedAlbumIndex: -1,
+      music: { enabled: true, autoplay: false, loop: 'all', tracks: [] }
+    }
+
+    const $ = (id) => document.getElementById(id)
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div')
+      el.className = `toast ${type === 'ok' ? 'ok' : type === 'err' ? 'err' : ''}`
+      el.textContent = msg
+      $('toastWrap').appendChild(el)
+      setTimeout(() => el.remove(), 3800)
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, options)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || data.output || `请求失败 (${res.status})`)
+      }
+      return data
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === name)
+      })
+      document.querySelectorAll('.panel').forEach((p) => {
+        p.classList.toggle('active', p.id === `panel-${name}`)
+      })
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab))
+    })
+    $('ossBadge').addEventListener('click', () => switchTab('oss'))
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text)
+        .then(() => toast('已复制直链到剪贴板', 'ok'))
+        .catch(() => prompt('请手动复制直链：', text))
+    }
+
+    // ---------- OSS Config ----------
+    async function loadConfig() {
+      const cfg = await api('/api/config')
+      state.config = cfg
+      $('ossRegion').value = cfg.region || ''
+      $('ossBucket').value = cfg.bucket || ''
+      $('ossKeyId').value = cfg.accessKeyId || ''
+      $('ossKeySecret').value = ''
+      $('ossKeySecret').placeholder = cfg.hasSecret ? '已保存（留空则保持原密钥不变）' : '请填写 AccessKey Secret'
+      $('ossDomain').value = cfg.customDomain || ''
+      $('ossPrefix').value = cfg.prefix || 'blog'
+      const badge = $('ossBadge')
+      if (cfg.configured) {
+        badge.className = 'badge ok'
+        badge.textContent = `OSS 已配置 (${cfg.bucket})`
+      } else {
+        badge.className = 'badge warn'
+        badge.textContent = '待配置阿里云 OSS'
+      }
+    }
+
+    function readOssForm() {
+      return {
+        region: $('ossRegion').value.trim(),
+        bucket: $('ossBucket').value.trim(),
+        accessKeyId: $('ossKeyId').value.trim(),
+        accessKeySecret: $('ossKeySecret').value.trim(),
+        customDomain: $('ossDomain').value.trim(),
+        prefix: $('ossPrefix').value.trim() || 'blog'
+      }
+    }
+
+    $('saveOssBtn').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readOssForm())
+        })
+        state.config = res.config
+        await loadConfig()
+        toast('阿里云 OSS 配置已保存到本机 .env.oss.json', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('testOssBtn').addEventListener('click', async () => {
+      const btn = $('testOssBtn')
+      btn.disabled = true
+      btn.textContent = '测试中...'
+      try {
+        const res = await api('/api/oss/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readOssForm())
+        })
+        toast(res.message, 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        btn.disabled = false
+        btn.textContent = '测试连接'
+      }
+    })
+
+    async function uploadFileToOss(file, kind) {
+      if (!state.config || !state.config.configured) {
+        switchTab('oss')
+        throw new Error('请先在「阿里云 OSS 配置」中填写并保存 OSS 信息')
+      }
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+          'X-File-Name': encodeURIComponent(file.name),
+          'X-Upload-Kind': kind
+        },
+        body: file
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) throw new Error(data.error || `上传失败 (${res.status})`)
+      return data
+    }
+
+    // ---------- Albums ----------
+    async function loadAlbums() {
+      const res = await api('/api/albums')
+      state.albums = res.albums || []
+      if (state.selectedAlbumIndex >= state.albums.length) {
+        state.selectedAlbumIndex = state.albums.length ? 0 : -1
+      } else if (state.selectedAlbumIndex === -1 && state.albums.length) {
+        state.selectedAlbumIndex = 0
+      }
+      renderAlbums()
+    }
+
+    async function persistAlbums(silentMsg) {
+      const res = await api('/api/albums', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ albums: state.albums })
+      })
+      state.albums = res.albums
+      renderAlbums()
+      if (silentMsg) toast(silentMsg, 'ok')
+    }
+
+    function renderAlbums() {
+      const grid = $('albumGrid')
+      grid.innerHTML = ''
+      if (!state.albums.length) {
+        grid.innerHTML = '<div class="muted">暂无相册，点击右上角「+ 新建相册」开始。</div>'
+        $('albumEditorCard').style.display = 'none'
+        return
+      }
+      state.albums.forEach((album, idx) => {
+        const card = document.createElement('div')
+        card.className = `album-card ${idx === state.selectedAlbumIndex ? 'selected' : ''}`
+        const cover = album.cover || album.photos[0] || '/img/avatar.svg'
+        card.innerHTML = `
+          <img class="album-cover" src="${escapeAttr(cover)}" alt="${escapeAttr(album.title)}">
+          <div class="album-info">
+            <h3>${escapeHtml(album.title || '未命名相册')}</h3>
+            <div class="album-meta">${escapeHtml(album.date)} · ${album.photos.length} 张照片 · /gallery/${escapeHtml(album.slug)}/</div>
+          </div>
+        `
+        card.addEventListener('click', () => {
+          state.selectedAlbumIndex = idx
+          renderAlbums()
+        })
+        grid.appendChild(card)
+      })
+      renderAlbumEditor()
+    }
+
+    function renderAlbumEditor() {
+      const card = $('albumEditorCard')
+      const album = state.albums[state.selectedAlbumIndex]
+      if (!album) {
+        card.style.display = 'none'
+        return
+      }
+      card.style.display = 'block'
+      $('editorHeading').textContent = `编辑相册：${album.title || '新相册'}`
+      $('albumTitle').value = album.title || ''
+      $('albumSlug').value = album.slug || ''
+      $('albumDate').value = album.date || new Date().toISOString().slice(0, 10)
+      $('albumDesc').value = album.description || ''
+
+      const grid = $('photoGrid')
+      grid.innerHTML = ''
+      album.photos.forEach((url, pIdx) => {
+        const isCover = (album.cover || album.photos[0]) === url
+        const item = document.createElement('div')
+        item.className = 'photo-item'
+        item.innerHTML = `
+          <div class="photo-thumb-wrap">
+            <img class="photo-thumb" src="${escapeAttr(url)}" alt="照片 ${pIdx + 1}" loading="lazy">
+            ${isCover ? '<span class="cover-tag">封面</span>' : ''}
+          </div>
+          <div class="photo-actions">
+            <button class="btn sm" data-act="cover">${isCover ? '当前封面' : '设为封面'}</button>
+            <button class="btn sm" data-act="copy">复制直链</button>
+            <button class="btn sm" data-act="left" ${pIdx === 0 ? 'disabled' : ''}>←</button>
+            <button class="btn sm" data-act="right" ${pIdx === album.photos.length - 1 ? 'disabled' : ''}>→</button>
+            <button class="btn sm danger" data-act="del">删</button>
+          </div>
+        `
+        item.querySelector('.photo-thumb-wrap').addEventListener('click', () => {
+          $('lightboxImg').src = url
+          $('lightbox').classList.add('open')
+        })
+        item.querySelector('[data-act="cover"]').addEventListener('click', async () => {
+          album.cover = url
+          try { await persistAlbums('已设为相册封面') } catch (e) { toast(e.message, 'err') }
+        })
+        item.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(url))
+        item.querySelector('[data-act="left"]').addEventListener('click', async () => {
+          if (pIdx === 0) return
+          ;[album.photos[pIdx - 1], album.photos[pIdx]] = [album.photos[pIdx], album.photos[pIdx - 1]]
+          try { await persistAlbums('已调整顺序') } catch (e) { toast(e.message, 'err') }
+        })
+        item.querySelector('[data-act="right"]').addEventListener('click', async () => {
+          if (pIdx >= album.photos.length - 1) return
+          ;[album.photos[pIdx + 1], album.photos[pIdx]] = [album.photos[pIdx], album.photos[pIdx + 1]]
+          try { await persistAlbums('已调整顺序') } catch (e) { toast(e.message, 'err') }
+        })
+        item.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          if (album.photos.length <= 1) {
+            return toast('每个相册至少需要保留 1 张照片（如需清空可直接删除整个相册）', 'err')
+          }
+          album.photos.splice(pIdx, 1)
+          if (album.cover === url) album.cover = album.photos[0]
+          try { await persistAlbums('已移除照片并保存') } catch (e) { toast(e.message, 'err') }
+        })
+        grid.appendChild(item)
+      })
+    }
+
+    $('newAlbumBtn').addEventListener('click', () => {
+      const today = new Date().toISOString().slice(0, 10)
+      const slug = `album-${Date.now().toString(36)}`
+      state.albums.unshift({
+        title: '新建相册',
+        slug,
+        date: today,
+        description: '',
+        cover: '',
+        photos: []
+      })
+      state.selectedAlbumIndex = 0
+      renderAlbums()
+      toast('已创建新相册草稿，请填写名称并上传至少 1 张照片', 'info')
+    })
+
+    $('saveAlbumBtn').addEventListener('click', async () => {
+      const album = state.albums[state.selectedAlbumIndex]
+      if (!album) return
+      album.title = $('albumTitle').value.trim()
+      album.slug = $('albumSlug').value.trim().toLowerCase()
+      album.date = $('albumDate').value
+      album.description = $('albumDesc').value.trim()
+      try {
+        await persistAlbums('相册已保存到 albums.yml')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('deleteAlbumBtn').addEventListener('click', async () => {
+      const album = state.albums[state.selectedAlbumIndex]
+      if (!album) return
+      if (!confirm(`确定删除相册「${album.title}」吗？（不会删除阿里云上的原图）`)) return
+      state.albums.splice(state.selectedAlbumIndex, 1)
+      state.selectedAlbumIndex = state.albums.length ? 0 : -1
+      try {
+        await persistAlbums('相册已删除')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('addManualPhotoBtn').addEventListener('click', async () => {
+      const album = state.albums[state.selectedAlbumIndex]
+      const url = $('manualPhotoUrl').value.trim()
+      if (!album || !url) return
+      album.title = $('albumTitle').value.trim() || album.title
+      album.slug = $('albumSlug').value.trim().toLowerCase() || album.slug
+      album.date = $('albumDate').value || album.date
+      album.description = $('albumDesc').value.trim()
+      album.photos.push(url)
+      if (!album.cover) album.cover = url
+      $('manualPhotoUrl').value = ''
+      try {
+        await persistAlbums('已添加图片并保存')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    async function handlePhotoFiles(fileList) {
+      const album = state.albums[state.selectedAlbumIndex]
+      if (!album) return toast('请先选择或新建一个相册', 'err')
+      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'))
+      if (!files.length) return toast('请选择图片文件', 'err')
+      if (album.photos.length + files.length > 24) {
+        return toast(`单个相册最多 24 张照片，当前已有 ${album.photos.length} 张`, 'err')
+      }
+
+      album.title = $('albumTitle').value.trim() || album.title
+      album.slug = $('albumSlug').value.trim().toLowerCase() || album.slug
+      album.date = $('albumDate').value || album.date
+      album.description = $('albumDesc').value.trim()
+
+      const progress = $('photoUploadProgress')
+      let uploaded = 0
+      try {
+        for (let i = 0; i < files.length; i++) {
+          progress.textContent = `正在上传第 ${i + 1} / ${files.length} 张：${files[i].name}...`
+          const res = await uploadFileToOss(files[i], 'album')
+          album.photos.push(res.url)
+          if (!album.cover) album.cover = res.url
+          uploaded++
+        }
+        progress.textContent = '正在写入 albums.yml...'
+        await persistAlbums(`成功上传 ${uploaded} 张照片并已更新相册`)
+      } catch (err) {
+        toast(err.message, 'err')
+        if (uploaded > 0) {
+          try { await persistAlbums(`部分上传成功（${uploaded} 张）并已保存`) } catch {}
+        }
+      } finally {
+        progress.textContent = ''
+        $('photoFileInput').value = ''
+      }
+    }
+
+    const dropzone = $('photoDropzone')
+    dropzone.addEventListener('click', () => $('photoFileInput').click())
+    $('photoFileInput').addEventListener('change', (e) => handlePhotoFiles(e.target.files))
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover') })
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'))
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault()
+      dropzone.classList.remove('dragover')
+      handlePhotoFiles(e.dataTransfer.files)
+    })
+
+    // ---------- Music ----------
+    async function loadMusic() {
+      const res = await api('/api/music')
+      state.music = res.music
+      renderMusic()
+    }
+
+    async function persistMusic(msg) {
+      const res = await api('/api/music', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ music: state.music })
+      })
+      state.music = res.music
+      renderMusic()
+      if (msg) toast(msg, 'ok')
+    }
+
+    function playTrack(track) {
+      $('playerTitle').textContent = track.title
+      $('playerArtist').textContent = track.artist || '未知作者'
+      $('playerCover').src = track.cover || '/img/avatar.svg'
+      const audio = $('audioPlayer')
+      audio.src = track.file
+      audio.play().catch(() => {})
+    }
+
+    function renderMusic() {
+      $('musicEnabled').checked = state.music.enabled !== false
+      $('musicAutoplay').checked = state.music.autoplay === true
+      $('musicLoop').value = state.music.loop || 'all'
+      $('trackCount').textContent = String(state.music.tracks.length)
+
+      const list = $('trackList')
+      list.innerHTML = ''
+      if (!state.music.tracks.length) {
+        list.innerHTML = '<div class="muted">歌单为空，上传一首音频试试吧。</div>'
+        return
+      }
+      state.music.tracks.forEach((track, idx) => {
+        const row = document.createElement('div')
+        row.className = 'track-item'
+        row.innerHTML = `
+          <img src="${escapeAttr(track.cover || '/img/avatar.svg')}" alt="封面">
+          <div class="track-info">
+            <div class="name">${escapeHtml(track.title)} ${track.artist ? `<span class="muted">· ${escapeHtml(track.artist)}</span>` : ''}</div>
+            <div class="url">${escapeHtml(track.file)}</div>
+          </div>
+          <div class="track-actions">
+            <button class="btn sm primary" data-act="play">试听</button>
+            <button class="btn sm" data-act="copy">复制直链</button>
+            <button class="btn sm" data-act="up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn sm" data-act="down" ${idx === state.music.tracks.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn sm danger" data-act="del">删除</button>
+          </div>
+        `
+        row.querySelector('[data-act="play"]').addEventListener('click', () => playTrack(track))
+        row.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(track.file))
+        row.querySelector('[data-act="up"]').addEventListener('click', async () => {
+          if (idx === 0) return
+          ;[state.music.tracks[idx - 1], state.music.tracks[idx]] = [state.music.tracks[idx], state.music.tracks[idx - 1]]
+          try { await persistMusic('已调整曲目顺序') } catch (e) { toast(e.message, 'err') }
+        })
+        row.querySelector('[data-act="down"]').addEventListener('click', async () => {
+          if (idx >= state.music.tracks.length - 1) return
+          ;[state.music.tracks[idx + 1], state.music.tracks[idx]] = [state.music.tracks[idx], state.music.tracks[idx + 1]]
+          try { await persistMusic('已调整曲目顺序') } catch (e) { toast(e.message, 'err') }
+        })
+        row.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          if (!confirm(`确定从歌单移除「${track.title}」吗？`)) return
+          state.music.tracks.splice(idx, 1)
+          try { await persistMusic('已从歌单移除') } catch (e) { toast(e.message, 'err') }
+        })
+        list.appendChild(row)
+      })
+    }
+
+    $('saveMusicSettingsBtn').addEventListener('click', async () => {
+      state.music.enabled = $('musicEnabled').checked
+      state.music.autoplay = $('musicAutoplay').checked
+      state.music.loop = $('musicLoop').value
+      try {
+        await persistMusic('播放器设置已保存')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('trackAudioFile').addEventListener('change', (e) => {
+      const f = e.target.files[0]
+      if (f && !$('trackTitle').value.trim()) {
+        $('trackTitle').value = f.name.replace(/\.[^.]+$/, '')
+      }
+    })
+
+    $('uploadTrackBtn').addEventListener('click', async () => {
+      const audioFile = $('trackAudioFile').files[0]
+      const coverFile = $('trackCoverFile').files[0]
+      const title = $('trackTitle').value.trim()
+      const artist = $('trackArtist').value.trim()
+      if (!audioFile) return toast('请先选择一个音频文件', 'err')
+      if (!title) return toast('请填写曲目名称', 'err')
+
+      const btn = $('uploadTrackBtn')
+      const progress = $('musicUploadProgress')
+      btn.disabled = true
+      try {
+        progress.textContent = `正在上传音频：${audioFile.name}...`
+        const audioRes = await uploadFileToOss(audioFile, 'music')
+        let coverUrl = ''
+        if (coverFile) {
+          progress.textContent = `正在上传封面：${coverFile.name}...`
+          const coverRes = await uploadFileToOss(coverFile, 'cover')
+          coverUrl = coverRes.url
+        }
+        state.music.tracks.push({ title, artist, file: audioRes.url, cover: coverUrl })
+        await persistMusic(`曲目「${title}」已上传并加入歌单`)
+        $('trackTitle').value = ''
+        $('trackArtist').value = ''
+        $('trackAudioFile').value = ''
+        $('trackCoverFile').value = ''
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        btn.disabled = false
+        progress.textContent = ''
+      }
+    })
+
+    $('addManualTrackBtn').addEventListener('click', async () => {
+      const title = $('manualTrackTitle').value.trim()
+      const artist = $('manualTrackArtist').value.trim()
+      const file = $('manualTrackUrl').value.trim()
+      if (!title || !file) return toast('请填写曲目名称和音频直链', 'err')
+      state.music.tracks.push({ title, artist, file, cover: '' })
+      try {
+        await persistMusic(`已添加曲目「${title}」`)
+        $('manualTrackTitle').value = ''
+        $('manualTrackArtist').value = ''
+        $('manualTrackUrl').value = ''
+      } catch (err) {
+        state.music.tracks.pop()
+        toast(err.message, 'err')
+      }
+    })
+
+    // ---------- Build & Check ----------
+    $('buildBtn').addEventListener('click', async () => {
+      const btn = $('buildBtn')
+      btn.disabled = true
+      btn.textContent = '校验中...'
+      try {
+        await api('/api/site/build', { method: 'POST' })
+        toast('博客构建与链接校验全部通过！', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        btn.disabled = false
+        btn.textContent = '构建并校验'
+      }
+    })
+
+    // ---------- Publish (Commit & Push) ----------
+    $('publishBtn').addEventListener('click', async () => {
+      if (!confirm('将自动校验博客、提交相册/歌单变更并推送到 GitHub (master) 发布上线，继续吗？')) return
+      const btn = $('publishBtn')
+      btn.disabled = true
+      btn.textContent = '推送中...'
+      try {
+        const res = await api('/api/site/publish', { method: 'POST' })
+        toast(res.message || '推送成功！', 'ok')
+      } catch (err) {
+        toast(`推送失败：${err.message}`, 'err')
+      } finally {
+        btn.disabled = false
+        btn.textContent = '推送上线'
+      }
+    })
+
+    $('lightbox').addEventListener('click', () => $('lightbox').classList.remove('open'))
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, '&quot;')
+    }
+
+    ;(async function init() {
+      try {
+        await Promise.all([loadConfig(), loadAlbums(), loadMusic()])
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })()
+  </script>
+</body>
+</html>
