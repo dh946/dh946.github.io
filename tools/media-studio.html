@@ -419,6 +419,281 @@
       font-weight: 600;
       margin-top: 8px;
     }
+
+    /* Posts & Moments */
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .post-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+      flex-wrap: wrap;
+    }
+    .post-row:hover { border-color: #b7c8eb; }
+    .post-row.selected { border-color: var(--accent); background: #f8fbff; }
+    .post-row-title { font-weight: 700; font-size: 15px; }
+    .post-row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0 8px;
+      flex-wrap: wrap;
+    }
+    .md-editor {
+      width: 100%;
+      min-height: 320px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: "Cascadia Code", "Consolas", "PingFang SC", monospace;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+    }
+    .md-preview {
+      min-height: 320px;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fcfdff;
+      line-height: 1.75;
+    }
+    .md-preview img { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+    .md-preview blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .md-preview pre {
+      background: #1c2430;
+      color: #f0f4f8;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .md-preview code {
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .md-preview pre code { background: transparent; padding: 0; }
+
+    .moment-list { display: flex; flex-direction: column; gap: 14px; }
+    .moment-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fff;
+    }
+    .moment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .moment-body { white-space: pre-wrap; font-size: 14px; margin-bottom: 10px; }
+    .moment-imgs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .moment-imgs img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: zoom-in;
+      border: 1px solid var(--border);
+    }
+    .mini-img-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mini-img-card {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .mini-img-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mini-img-card button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      border: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(28, 36, 48, 0.78);
+      color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 22px;
+      padding: 0;
+    }
+
+    /* Site Settings & Drafts */
+    .scope-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .scope-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .scope-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .asset-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+    }
+    .avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: #fff;
+    }
+    .bg-preview {
+      width: 140px;
+      height: 78px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .social-list { display: flex; flex-direction: column; gap: 8px; }
+    .social-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.8fr 1fr 0.8fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .social-row input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    @media (max-width: 760px) {
+      .social-row { grid-template-columns: 1fr; }
+    }
+
+    /* Asset Library & Menu */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .asset-media {
+      aspect-ratio: 4 / 3;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .asset-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: zoom-in;
+    }
+    .asset-media audio { width: 90%; height: 34px; }
+    .asset-meta {
+      padding: 10px;
+      font-size: 12px;
+      flex: 1;
+    }
+    .asset-name {
+      font-weight: 600;
+      font-size: 13px;
+      word-break: break-all;
+      margin-bottom: 3px;
+    }
+    .asset-actions {
+      padding: 0 10px 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1.2fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    .menu-row input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    @media (max-width: 760px) {
+      .menu-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -426,24 +701,166 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-dot"></span>
-        <span>匿名邮客 · 媒体管理台</span>
+        <span id="brandTitle">匿名邮客 · 内容管理台</span>
       </div>
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="albums">相册管理</button>
-        <button class="tab-btn" data-tab="music">音乐播放器</button>
-        <button class="tab-btn" data-tab="oss">阿里云 OSS 配置</button>
+        <button class="tab-btn active" data-tab="posts">文章</button>
+        <button class="tab-btn" data-tab="moments">动态</button>
+        <button class="tab-btn" data-tab="albums">相册</button>
+        <button class="tab-btn" data-tab="music">音乐</button>
+        <button class="tab-btn" data-tab="assets">素材库</button>
+        <button class="tab-btn" data-tab="pages">页面与导航</button>
+        <button class="tab-btn" data-tab="site">站点设置</button>
+        <button class="tab-btn" data-tab="oss">OSS 配置</button>
       </nav>
       <div class="header-actions">
         <span id="ossBadge" class="badge warn" title="点击配置阿里云 OSS">未配置 OSS</span>
-        <button id="buildBtn" class="btn">构建并校验</button>
+        <button id="previewBtn" class="btn">预览博客</button>
+        <button id="buildBtn" class="btn">构建校验</button>
         <button id="publishBtn" class="btn primary">推送上线</button>
       </div>
     </div>
   </header>
 
   <main>
+    <!-- 文章管理 -->
+    <section id="panel-posts" class="panel active">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>博客文章</h2>
+            <div class="scope-tabs">
+              <button id="scopePublishedBtn" class="scope-btn active" type="button">已发布 (<span id="postCount">0</span>)</button>
+              <button id="scopeDraftsBtn" class="scope-btn" type="button">草稿箱 (<span id="draftCount">0</span>)</button>
+            </div>
+            <div id="postScopeHint" class="muted" style="margin-top:6px;">管理 <code>source/_posts/*.md</code>（推送上线后会发布到博客）</div>
+          </div>
+          <button id="newPostBtn" class="btn primary">+ 写新文章</button>
+        </div>
+        <div id="postList" class="post-list"></div>
+      </div>
+
+      <div id="postEditorCard" class="card" style="display:none;">
+        <div class="section-head">
+          <h2 id="postEditorHeading">编辑文章</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="movePostBtn" class="btn" style="display:none;">转为正式发布</button>
+            <button id="savePostBtn" class="btn primary">保存文章</button>
+            <button id="deletePostBtn" class="btn danger">删除文章</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="postTitle">文章标题</label>
+            <input id="postTitle" placeholder="例如：冬日北京散步记录">
+          </div>
+          <div class="field">
+            <label for="postSlug">文件名标识 (slug，仅新建时生效，英文/拼音)</label>
+            <input id="postSlug" placeholder="留空自动生成，例如：beijing-winter-walk">
+          </div>
+          <div class="field">
+            <label for="postDate">发布时间</label>
+            <input id="postDate" type="datetime-local">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="postCategories">分类（多个用逗号分隔）</label>
+            <input id="postCategories" placeholder="例如：生活记录, 随笔">
+          </div>
+          <div class="field">
+            <label for="postTags">标签（多个用逗号分隔）</label>
+            <input id="postTags" placeholder="例如：写作, 旅行">
+          </div>
+          <div class="field">
+            <label for="postCover">封面图直链（可选）</label>
+            <div style="display:flex; gap:6px;">
+              <input id="postCover" placeholder="https://... 或点击右侧上传">
+              <button id="uploadPostCoverBtn" class="btn sm" type="button" style="white-space:nowrap;">上传封面</button>
+              <input id="postCoverFileInput" type="file" accept="image/*" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label for="postDesc">文章摘要（可选）</label>
+          <input id="postDesc" placeholder="一句话概括文章内容...">
+        </div>
+
+        <div class="md-toolbar">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="insertPostImgBtn" class="btn sm" type="button">插入图片（传到阿里云 OSS）</button>
+            <input id="postImgFileInput" type="file" accept="image/*" multiple hidden>
+            <span id="postUploadProgress" class="progress-text" style="margin:0;"></span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="postModeEditBtn" class="btn sm primary" type="button">编辑</button>
+            <button id="postModePreviewBtn" class="btn sm" type="button">预览</button>
+          </div>
+        </div>
+
+        <textarea id="postBody" class="md-editor" placeholder="使用 Markdown 开始写作..."></textarea>
+        <div id="postPreview" class="md-preview" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 动态管理 -->
+    <section id="panel-moments" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2 id="momentFormHeading">发布新动态</h2>
+            <div class="muted">同步到 <code>source/_data/moments.yml</code>，支持文字、标签与最多 9 张阿里云 OSS 配图</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="cancelMomentEditBtn" class="btn" style="display:none;">取消编辑</button>
+            <button id="saveMomentBtn" class="btn primary">发布动态</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="momentText">这次想记录什么？</label>
+          <textarea id="momentText" style="min-height:110px;" placeholder="写下此刻的想法或一件日常小事..."></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="momentDate">时间</label>
+            <input id="momentDate" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="momentTags">标签（多个用逗号分隔，可选）</label>
+            <input id="momentTags" placeholder="例如：生活, 拍照, 随记">
+          </div>
+        </div>
+
+        <div id="momentDropzone" class="dropzone" style="padding:16px;">
+          <strong>点击选择或拖拽配图上传到阿里云 OSS（最多 9 张）</strong>
+          <span class="muted">上传后自动附加到当前动态</span>
+          <input id="momentImgInput" type="file" accept="image/*" multiple hidden>
+          <div id="momentUploadProgress" class="progress-text"></div>
+        </div>
+
+        <div class="inline-row">
+          <input id="manualMomentImgUrl" placeholder="或者手动粘贴已有图片直链（https://... 或 /img/...）">
+          <button id="addManualMomentImgBtn" class="btn" type="button">添加配图</button>
+        </div>
+
+        <div id="momentDraftImages" class="mini-img-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>动态时间线 (<span id="momentCount">0</span>)</h2>
+        </div>
+        <div id="momentList" class="moment-list"></div>
+      </div>
+    </section>
+
     <!-- 相册管理 -->
-    <section id="panel-albums" class="panel active">
+    <section id="panel-albums" class="panel">
       <div class="card">
         <div class="section-head">
           <div>
@@ -581,6 +998,182 @@
       </div>
     </section>
 
+    <!-- 阿里云素材库 -->
+    <section id="panel-assets" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>阿里云 OSS 素材库 (<span id="assetCount">0</span>)</h2>
+            <div class="muted">浏览 Bucket 中已上传的图片与音频，支持复制直链/Markdown 复用或从阿里云删除旧文件</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="assetUploadBtn" class="btn primary" type="button">+ 上传文件到 OSS</button>
+            <input id="assetUploadInput" type="file" multiple hidden>
+            <button id="refreshAssetsBtn" class="btn" type="button">刷新列表</button>
+          </div>
+        </div>
+
+        <div class="inline-row" style="margin-top:0; flex-wrap:wrap;">
+          <select id="assetFolderFilter" style="padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px;">
+            <option value="">全部目录</option>
+            <option value="albums/">相册 (albums/)</option>
+            <option value="moments/">动态 (moments/)</option>
+            <option value="posts/">文章 (posts/)</option>
+            <option value="music/">音乐 (music/)</option>
+            <option value="site/">站点头像与背景 (site/)</option>
+            <option value="covers/">封面 (covers/)</option>
+          </select>
+          <input id="assetSearchInput" placeholder="按文件名或路径关键词筛选...">
+        </div>
+        <div id="assetProgress" class="progress-text"></div>
+        <div id="assetGrid" class="asset-grid"></div>
+        <div style="text-align:center; margin-top:16px;">
+          <button id="loadMoreAssetsBtn" class="btn" style="display:none;">加载更多</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 页面与导航 -->
+    <section id="panel-pages" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>顶部导航菜单</h2>
+            <div class="muted">管理博客顶部导航栏的文字、路径、图标和显示顺序（同步到 <code>_config.butterfly.yml</code>）</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button id="addMenuBtn" class="btn" type="button">+ 添加菜单项</button>
+            <button id="saveMenuBtn" class="btn primary" type="button">保存导航菜单</button>
+          </div>
+        </div>
+        <div id="menuList" class="social-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>自定义页面文案</h2>
+            <div class="muted">编辑动态页、相册页、私人记录页的标题与介绍文字</div>
+          </div>
+          <button id="savePageBtn" class="btn primary" type="button">保存页面文案</button>
+        </div>
+        <div id="pageTabs" class="scope-tabs" style="margin-bottom:14px;"></div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="customPageTitle">页面标题</label>
+          <input id="customPageTitle" placeholder="例如：动态">
+        </div>
+        <div id="customPageHint" class="muted" style="margin-bottom:8px;"></div>
+        <textarea id="customPageBody" class="md-editor" style="min-height:220px;"></textarea>
+      </div>
+    </section>
+
+    <!-- 站点设置 -->
+    <section id="panel-site" class="panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>站点资料与外观设置</h2>
+            <div class="muted">直接修改 <code>_config.yml</code>、<code>_config.butterfly.yml</code> 和 <code>source/_data/site.yml</code>，保存后点右上角「预览博客」或「推送上线」生效</div>
+          </div>
+          <button id="saveSiteBtn" class="btn primary">保存站点设置</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="siteTitle">主页名称（站点标题）</label>
+            <input id="siteTitle" placeholder="例如：匿名邮客">
+          </div>
+          <div class="field">
+            <label for="siteAuthor">作者名称</label>
+            <input id="siteAuthor" placeholder="例如：匿名邮客">
+          </div>
+          <div class="field">
+            <label for="siteSubtitle">站点副标题</label>
+            <input id="siteSubtitle" placeholder="例如：写作、生活与一点点记录">
+          </div>
+          <div class="field">
+            <label for="siteDesc">站点简介（SEO 描述）</label>
+            <input id="siteDesc" placeholder="例如：个人创作与生活记录">
+          </div>
+        </div>
+
+        <div class="asset-preview-row">
+          <img id="siteAvatarPreview" class="avatar-preview" src="/img/avatar.svg" alt="头像预览">
+          <div style="flex:1; min-width:220px;">
+            <div class="field" style="margin-bottom:8px;">
+              <label for="siteAvatar">博主头像地址</label>
+              <div style="display:flex; gap:6px;">
+                <input id="siteAvatar" placeholder="/img/avatar.svg 或 https://...">
+                <button id="uploadAvatarBtn" class="btn sm" type="button" style="white-space:nowrap;">上传头像到 OSS</button>
+                <input id="avatarFileInput" type="file" accept="image/*" hidden>
+              </div>
+            </div>
+            <div class="field">
+              <label for="siteFavicon">浏览器标签图标 (favicon)</label>
+              <div style="display:flex; gap:6px;">
+                <input id="siteFavicon" placeholder="留空则默认与头像一致">
+                <button id="syncFaviconBtn" class="btn sm" type="button" style="white-space:nowrap;">同步头像</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="asset-preview-row">
+          <img id="siteHomeBgPreview" class="bg-preview" src="/img/avatar.svg" alt="首页背景预览">
+          <div style="flex:1; min-width:220px;">
+            <div class="field" style="margin-bottom:8px;">
+              <label for="siteHomeBg">首页顶部背景图（留空则为默认纯色）</label>
+              <div style="display:flex; gap:6px;">
+                <input id="siteHomeBg" placeholder="https://... 或留空">
+                <button id="uploadHomeBgBtn" class="btn sm" type="button" style="white-space:nowrap;">上传背景到 OSS</button>
+                <button id="clearHomeBgBtn" class="btn sm" type="button">清空</button>
+                <input id="homeBgFileInput" type="file" accept="image/*" hidden>
+              </div>
+            </div>
+            <div class="field">
+              <label for="siteDefaultTopImg">其他页面默认顶图（可选，留空为默认纯色）</label>
+              <div style="display:flex; gap:6px;">
+                <input id="siteDefaultTopImg" placeholder="https://... 或留空">
+                <button id="uploadTopImgBtn" class="btn sm" type="button" style="white-space:nowrap;">上传顶图到 OSS</button>
+                <button id="clearTopImgBtn" class="btn sm" type="button">清空</button>
+                <input id="topImgFileInput" type="file" accept="image/*" hidden>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="siteUploadProgress" class="progress-text"></div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field">
+            <label for="siteAuthorDesc">侧边栏个人简介</label>
+            <input id="siteAuthorDesc" placeholder="例如：个人创作 · 生活记录">
+          </div>
+          <div class="field">
+            <label for="siteSubLines">首页大字语录（每行一条）</label>
+            <textarea id="siteSubLines" placeholder="把日常写下来，让生活留下回声。"></textarea>
+          </div>
+        </div>
+
+        <div class="switch-row" style="margin: 14px 0 18px;">
+          <label class="switch-label"><input id="siteSubEnable" type="checkbox"> 显示首页语录</label>
+          <label class="switch-label"><input id="siteSubEffect" type="checkbox"> 语录打字机特效</label>
+          <label class="switch-label"><input id="siteAsideEnable" type="checkbox"> 显示右侧边栏</label>
+          <label class="switch-label"><input id="siteCoverIndex" type="checkbox"> 首页文章显示封面图</label>
+          <label class="switch-label"><input id="siteReadmode" type="checkbox"> 启用阅读模式</label>
+          <label class="switch-label"><input id="siteDarkmode" type="checkbox"> 启用深色模式</label>
+        </div>
+
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:16px;">社交图标链接</h2>
+            <div class="muted">图标使用 Font Awesome 类名，例如 <code>fab fa-github</code>、<code>fas fa-envelope</code>、<code>fab fa-weibo</code></div>
+          </div>
+          <button id="addSocialBtn" class="btn sm" type="button">+ 添加社交链接</button>
+        </div>
+        <div id="socialList" class="social-list"></div>
+      </div>
+    </section>
+
     <!-- 阿里云 OSS 配置 -->
     <section id="panel-oss" class="panel">
       <div class="card">
@@ -643,6 +1236,21 @@
   <script>
     const state = {
       config: null,
+      site: null,
+      assets: [],
+      assetsNextToken: '',
+      assetsLoaded: false,
+      pages: [],
+      selectedPageId: 'moments',
+      menu: [],
+      postScope: 'published',
+      posts: [],
+      drafts: [],
+      selectedPostFilename: null,
+      isCreatingPost: false,
+      moments: [],
+      editingMomentIndex: -1,
+      momentDraftImages: [],
       albums: [],
       selectedAlbumIndex: -1,
       music: { enabled: true, autoplay: false, loop: 'all', tracks: [] }
@@ -677,7 +1285,12 @@
     }
 
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab))
+      btn.addEventListener('click', () => {
+        switchTab(btn.dataset.tab)
+        if (btn.dataset.tab === 'assets' && !state.assetsLoaded) {
+          loadAssets(true)
+        }
+      })
     })
     $('ossBadge').addEventListener('click', () => switchTab('oss'))
 
@@ -1142,6 +1755,890 @@
       }
     })
 
+    // ---------- Posts ----------
+    function toDatetimeLocalValue(str) {
+      const d = str ? new Date(str.replace(' ', 'T') + (str.includes('T') || str.includes('+') ? '' : '+08:00')) : new Date()
+      if (Number.isNaN(d.getTime())) return ''
+      const pad = (n) => String(n).padStart(2, '0')
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    }
+
+    function renderSimpleMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n')
+      let html = ''
+      let inCode = false
+      let inList = false
+      for (const line of lines) {
+        if (line.trim().startsWith('```')) {
+          if (inList) { html += '</ul>'; inList = false }
+          html += inCode ? '</code></pre>' : '<pre><code>'
+          inCode = !inCode
+          continue
+        }
+        if (inCode) {
+          html += escapeHtml(line) + '\n'
+          continue
+        }
+        const trimmed = line.trim()
+        if (!trimmed) {
+          if (inList) { html += '</ul>'; inList = false }
+          continue
+        }
+        if (/^[-*+]\s+/.test(trimmed)) {
+          if (!inList) { html += '<ul>'; inList = true }
+          html += `<li>${formatInlineMd(trimmed.replace(/^[-*+]\s+/, ''))}</li>`
+          continue
+        }
+        if (inList) { html += '</ul>'; inList = false }
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.*)$/)
+        if (hMatch) {
+          const lvl = hMatch[1].length
+          html += `<h${lvl}>${formatInlineMd(hMatch[2])}</h${lvl}>`
+        } else if (trimmed.startsWith('>')) {
+          html += `<blockquote>${formatInlineMd(trimmed.replace(/^>\s?/, ''))}</blockquote>`
+        } else {
+          html += `<p>${formatInlineMd(trimmed)}</p>`
+        }
+      }
+      if (inList) html += '</ul>'
+      if (inCode) html += '</code></pre>'
+      return html || '<p class="muted">暂无正文内容</p>'
+    }
+
+    function formatInlineMd(text) {
+      let s = escapeHtml(text)
+      s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => `<img src="${url}" alt="${alt}">`)
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`)
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>')
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      return s
+    }
+
+    function setPostEditorMode(mode) {
+      const isPreview = mode === 'preview'
+      $('postBody').style.display = isPreview ? 'none' : 'block'
+      $('postPreview').style.display = isPreview ? 'block' : 'none'
+      $('postModeEditBtn').classList.toggle('primary', !isPreview)
+      $('postModePreviewBtn').classList.toggle('primary', isPreview)
+      if (isPreview) $('postPreview').innerHTML = renderSimpleMarkdown($('postBody').value)
+    }
+
+    $('postModeEditBtn').addEventListener('click', () => setPostEditorMode('edit'))
+    $('postModePreviewBtn').addEventListener('click', () => setPostEditorMode('preview'))
+
+    function currentPostList() {
+      return state.postScope === 'drafts' ? state.drafts : state.posts
+    }
+
+    function setPostScope(scope) {
+      state.postScope = scope
+      state.isCreatingPost = false
+      const list = currentPostList()
+      state.selectedPostFilename = list.length ? list[0].filename : null
+      $('scopePublishedBtn').classList.toggle('active', scope === 'published')
+      $('scopeDraftsBtn').classList.toggle('active', scope === 'drafts')
+      $('postScopeHint').innerHTML = scope === 'drafts'
+        ? '管理 <code>source/_drafts/*.md</code>（仅保存在本机草稿箱，推送上线时<strong>不会</strong>公开）'
+        : '管理 <code>source/_posts/*.md</code>（推送上线后会发布到博客）'
+      $('newPostBtn').textContent = scope === 'drafts' ? '+ 新建草稿' : '+ 写新文章'
+      renderPosts()
+    }
+
+    $('scopePublishedBtn').addEventListener('click', () => setPostScope('published'))
+    $('scopeDraftsBtn').addEventListener('click', () => setPostScope('drafts'))
+
+    async function loadPosts() {
+      const res = await api('/api/posts')
+      state.posts = res.posts || []
+      state.drafts = res.drafts || []
+      const list = currentPostList()
+      if (!state.isCreatingPost) {
+        if (!state.selectedPostFilename && list.length) {
+          state.selectedPostFilename = list[0].filename
+        } else if (state.selectedPostFilename && !list.some((p) => p.filename === state.selectedPostFilename)) {
+          state.selectedPostFilename = list.length ? list[0].filename : null
+        }
+      }
+      renderPosts()
+    }
+
+    function renderPosts() {
+      $('postCount').textContent = String(state.posts.length)
+      $('draftCount').textContent = String(state.drafts.length)
+      const activeList = currentPostList()
+      const list = $('postList')
+      list.innerHTML = ''
+      if (!activeList.length) {
+        list.innerHTML = state.postScope === 'drafts'
+          ? '<div class="muted">草稿箱为空，点击右上角「+ 新建草稿」开始记录。</div>'
+          : '<div class="muted">还没有已发布文章，点击右上角「+ 写新文章」开始写作。</div>'
+      } else {
+        activeList.forEach((post) => {
+          const row = document.createElement('div')
+          const selected = !state.isCreatingPost && state.selectedPostFilename === post.filename
+          row.className = `post-row ${selected ? 'selected' : ''}`
+          const pills = [...(post.categories || []), ...(post.tags || []).map((t) => `#${t}`)]
+            .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')
+          row.innerHTML = `
+            <div>
+              <div class="post-row-title">${escapeHtml(post.title)}</div>
+              <div class="post-row-meta">${escapeHtml(post.date)} · <code>${escapeHtml(post.filename)}</code></div>
+            </div>
+            <div>${pills}</div>
+          `
+          row.addEventListener('click', () => {
+            state.isCreatingPost = false
+            state.selectedPostFilename = post.filename
+            renderPosts()
+          })
+          list.appendChild(row)
+        })
+      }
+      renderPostEditor()
+    }
+
+    function renderPostEditor() {
+      const card = $('postEditorCard')
+      const moveBtn = $('movePostBtn')
+      if (state.isCreatingPost) {
+        card.style.display = 'block'
+        $('postEditorHeading').textContent = state.postScope === 'drafts' ? '新建本地草稿' : '写新文章'
+        $('postSlug').disabled = false
+        $('deletePostBtn').style.display = 'none'
+        moveBtn.style.display = 'none'
+        return
+      }
+      const post = currentPostList().find((p) => p.filename === state.selectedPostFilename)
+      if (!post) {
+        card.style.display = 'none'
+        return
+      }
+      card.style.display = 'block'
+      $('postEditorHeading').textContent = `${state.postScope === 'drafts' ? '编辑草稿' : '编辑文章'}：${post.title}`
+      $('postTitle').value = post.title || ''
+      $('postSlug').value = post.filename
+      $('postSlug').disabled = true
+      $('postDate').value = toDatetimeLocalValue(post.date)
+      $('postCategories').value = (post.categories || []).join(', ')
+      $('postTags').value = (post.tags || []).join(', ')
+      $('postCover').value = post.cover || ''
+      $('postDesc').value = post.description || ''
+      $('postBody').value = post.body || ''
+      $('deletePostBtn').style.display = 'inline-flex'
+      moveBtn.style.display = 'inline-flex'
+      moveBtn.textContent = state.postScope === 'drafts' ? '转为正式发布' : '退回草稿箱'
+      setPostEditorMode('edit')
+    }
+
+    $('newPostBtn').addEventListener('click', () => {
+      state.isCreatingPost = true
+      state.selectedPostFilename = null
+      $('postTitle').value = ''
+      $('postSlug').value = ''
+      $('postSlug').disabled = false
+      $('postDate').value = toDatetimeLocalValue()
+      $('postCategories').value = ''
+      $('postTags').value = ''
+      $('postCover').value = ''
+      $('postDesc').value = ''
+      $('postBody').value = ''
+      setPostEditorMode('edit')
+      renderPosts()
+      $('postTitle').focus()
+    })
+
+    $('savePostBtn').addEventListener('click', async () => {
+      const title = $('postTitle').value.trim()
+      if (!title) return toast('请填写文章标题', 'err')
+      const dateVal = $('postDate').value
+      const payload = {
+        filename: state.isCreatingPost ? '' : state.selectedPostFilename,
+        slug: state.isCreatingPost ? $('postSlug').value.trim() : '',
+        title,
+        date: dateVal ? dateVal.replace('T', ' ') + ':00' : '',
+        categories: $('postCategories').value,
+        tags: $('postTags').value,
+        cover: $('postCover').value.trim(),
+        description: $('postDesc').value.trim(),
+        body: $('postBody').value
+      }
+      try {
+        const res = await api('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ post: payload, scope: state.postScope })
+        })
+        state.isCreatingPost = false
+        state.selectedPostFilename = res.filename
+        state.posts = res.posts || []
+        state.drafts = res.drafts || []
+        renderPosts()
+        toast(`${state.postScope === 'drafts' ? '草稿' : '文章'}已保存：${res.filename}`, 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('movePostBtn').addEventListener('click', async () => {
+      if (!state.selectedPostFilename) return
+      const from = state.postScope
+      const to = from === 'drafts' ? 'published' : 'drafts'
+      const msg = to === 'published'
+        ? `确定将草稿「${$('postTitle').value}」转为正式文章并移入 source/_posts/ 吗？`
+        : `确定将文章「${$('postTitle').value}」移回本地草稿箱（推送后将从线上博客下架）吗？`
+      if (!confirm(msg)) return
+      try {
+        const res = await api('/api/posts/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: state.selectedPostFilename, from, to })
+        })
+        state.posts = res.posts || []
+        state.drafts = res.drafts || []
+        setPostScope(to)
+        state.selectedPostFilename = res.filename
+        renderPosts()
+        toast(to === 'published' ? '已转为正式文章，点击「推送上线」即可发布' : '已移回本地草稿箱', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('deletePostBtn').addEventListener('click', async () => {
+      if (!state.selectedPostFilename) return
+      if (!confirm(`确定删除「${$('postTitle').value}」(${state.selectedPostFilename}) 吗？`)) return
+      try {
+        const res = await api(`/api/posts?filename=${encodeURIComponent(state.selectedPostFilename)}&scope=${state.postScope}`, {
+          method: 'DELETE'
+        })
+        state.posts = res.posts || []
+        state.drafts = res.drafts || []
+        const list = currentPostList()
+        state.selectedPostFilename = list.length ? list[0].filename : null
+        renderPosts()
+        toast('已删除', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    $('uploadPostCoverBtn').addEventListener('click', () => $('postCoverFileInput').click())
+    $('postCoverFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0]
+      if (!file) return
+      try {
+        $('postUploadProgress').textContent = `正在上传封面：${file.name}...`
+        const res = await uploadFileToOss(file, 'cover')
+        $('postCover').value = res.url
+        toast('文章封面已上传到阿里云 OSS', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        $('postUploadProgress').textContent = ''
+        e.target.value = ''
+      }
+    })
+
+    $('insertPostImgBtn').addEventListener('click', () => $('postImgFileInput').click())
+    $('postImgFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files).filter((f) => f.type.startsWith('image/'))
+      if (!files.length) return
+      const ta = $('postBody')
+      const progress = $('postUploadProgress')
+      try {
+        const snippets = []
+        for (let i = 0; i < files.length; i++) {
+          progress.textContent = `正在上传配图 ${i + 1} / ${files.length}：${files[i].name}...`
+          const res = await uploadFileToOss(files[i], 'post')
+          const alt = files[i].name.replace(/\.[^.]+$/, '')
+          snippets.push(`![${alt}](${res.url})`)
+        }
+        const insertText = '\n' + snippets.join('\n\n') + '\n'
+        const start = ta.selectionStart ?? ta.value.length
+        const end = ta.selectionEnd ?? ta.value.length
+        ta.value = ta.value.slice(0, start) + insertText + ta.value.slice(end)
+        toast(`已上传 ${snippets.length} 张配图并插入正文`, 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        progress.textContent = ''
+        e.target.value = ''
+      }
+    })
+
+    // ---------- Moments ----------
+    function resetMomentForm() {
+      state.editingMomentIndex = -1
+      state.momentDraftImages = []
+      $('momentFormHeading').textContent = '发布新动态'
+      $('saveMomentBtn').textContent = '发布动态'
+      $('cancelMomentEditBtn').style.display = 'none'
+      $('momentText').value = ''
+      $('momentDate').value = toDatetimeLocalValue()
+      $('momentTags').value = ''
+      renderMomentDraftImages()
+    }
+
+    function renderMomentDraftImages() {
+      const wrap = $('momentDraftImages')
+      wrap.innerHTML = ''
+      state.momentDraftImages.forEach((img, idx) => {
+        const card = document.createElement('div')
+        card.className = 'mini-img-card'
+        card.innerHTML = `<img src="${escapeAttr(img.url)}" alt="${escapeAttr(img.alt || '')}"><button type="button" title="移除">×</button>`
+        card.querySelector('button').addEventListener('click', () => {
+          state.momentDraftImages.splice(idx, 1)
+          renderMomentDraftImages()
+        })
+        wrap.appendChild(card)
+      })
+    }
+
+    async function loadMoments() {
+      const res = await api('/api/moments')
+      state.moments = res.moments || []
+      renderMoments()
+    }
+
+    async function persistMoments(msg) {
+      const res = await api('/api/moments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moments: state.moments })
+      })
+      state.moments = res.moments
+      renderMoments()
+      if (msg) toast(msg, 'ok')
+    }
+
+    function renderMoments() {
+      $('momentCount').textContent = String(state.moments.length)
+      const list = $('momentList')
+      list.innerHTML = ''
+      if (!state.moments.length) {
+        list.innerHTML = '<div class="muted">还没有动态，在上方写下最近的一件小事吧。</div>'
+        return
+      }
+      state.moments.forEach((m, idx) => {
+        const item = document.createElement('div')
+        item.className = 'moment-item'
+        const dateDisplay = m.date ? m.date.slice(0, 16).replace('T', ' ') : ''
+        const imgsHtml = (m.images || []).length
+          ? `<div class="moment-imgs">${m.images.map((img) => `<img src="${escapeAttr(img.url)}" alt="${escapeAttr(img.alt || '动态配图')}" loading="lazy">`).join('')}</div>`
+          : ''
+        const tagsHtml = (m.tags || []).length
+          ? `<div>${m.tags.map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('')}</div>`
+          : ''
+        item.innerHTML = `
+          <div class="moment-head">
+            <span class="muted">${escapeHtml(dateDisplay)}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn sm" data-act="edit">编辑</button>
+              <button class="btn sm danger" data-act="del">删除</button>
+            </div>
+          </div>
+          <div class="moment-body">${escapeHtml(m.text)}</div>
+          ${imgsHtml}
+          ${tagsHtml}
+        `
+        item.querySelectorAll('.moment-imgs img').forEach((imgEl) => {
+          imgEl.addEventListener('click', () => {
+            $('lightboxImg').src = imgEl.src
+            $('lightbox').classList.add('open')
+          })
+        })
+        item.querySelector('[data-act="edit"]').addEventListener('click', () => {
+          state.editingMomentIndex = idx
+          state.momentDraftImages = (m.images || []).map((i) => ({ ...i }))
+          $('momentFormHeading').textContent = '编辑动态'
+          $('saveMomentBtn').textContent = '保存修改'
+          $('cancelMomentEditBtn').style.display = 'inline-flex'
+          $('momentText').value = m.text || ''
+          $('momentDate').value = toDatetimeLocalValue(m.date)
+          $('momentTags').value = (m.tags || []).join(', ')
+          renderMomentDraftImages()
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        })
+        item.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          if (!confirm('确定删除这条动态吗？')) return
+          state.moments.splice(idx, 1)
+          if (state.editingMomentIndex === idx) resetMomentForm()
+          try { await persistMoments('动态已删除') } catch (e) { toast(e.message, 'err') }
+        })
+        list.appendChild(item)
+      })
+    }
+
+    $('cancelMomentEditBtn').addEventListener('click', resetMomentForm)
+
+    $('saveMomentBtn').addEventListener('click', async () => {
+      const text = $('momentText').value.trim()
+      if (!text) return toast('请先输入动态内容', 'err')
+      const dateVal = $('momentDate').value
+      const tags = $('momentTags').value.split(/[,，]/).map((t) => t.trim()).filter(Boolean)
+      const entry = {
+        date: dateVal ? `${dateVal}:00+08:00` : new Date().toISOString(),
+        text,
+        images: state.momentDraftImages.map((i) => ({ ...i })),
+        tags
+      }
+      const backup = state.moments.slice()
+      if (state.editingMomentIndex >= 0) {
+        state.moments[state.editingMomentIndex] = entry
+      } else {
+        state.moments.unshift(entry)
+      }
+      try {
+        await persistMoments(state.editingMomentIndex >= 0 ? '动态已更新' : '新动态已发布到 moments.yml')
+        resetMomentForm()
+      } catch (err) {
+        state.moments = backup
+        toast(err.message, 'err')
+      }
+    })
+
+    $('addManualMomentImgBtn').addEventListener('click', () => {
+      const url = $('manualMomentImgUrl').value.trim()
+      if (!url) return
+      if (state.momentDraftImages.length >= 9) return toast('每条动态最多 9 张配图', 'err')
+      state.momentDraftImages.push({ url, alt: '' })
+      $('manualMomentImgUrl').value = ''
+      renderMomentDraftImages()
+    })
+
+    async function handleMomentFiles(fileList) {
+      const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'))
+      if (!files.length) return toast('请选择图片文件', 'err')
+      if (state.momentDraftImages.length + files.length > 9) {
+        return toast(`每条动态最多 9 张配图，当前已有 ${state.momentDraftImages.length} 张`, 'err')
+      }
+      const progress = $('momentUploadProgress')
+      try {
+        for (let i = 0; i < files.length; i++) {
+          progress.textContent = `正在上传第 ${i + 1} / ${files.length} 张：${files[i].name}...`
+          const res = await uploadFileToOss(files[i], 'moment')
+          state.momentDraftImages.push({ url: res.url, alt: files[i].name.replace(/\.[^.]+$/, '') })
+          renderMomentDraftImages()
+        }
+        toast(`成功上传 ${files.length} 张配图`, 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        progress.textContent = ''
+        $('momentImgInput').value = ''
+      }
+    }
+
+    const momentDrop = $('momentDropzone')
+    momentDrop.addEventListener('click', () => $('momentImgInput').click())
+    $('momentImgInput').addEventListener('change', (e) => handleMomentFiles(e.target.files))
+    momentDrop.addEventListener('dragover', (e) => { e.preventDefault(); momentDrop.classList.add('dragover') })
+    momentDrop.addEventListener('dragleave', () => momentDrop.classList.remove('dragover'))
+    momentDrop.addEventListener('drop', (e) => {
+      e.preventDefault()
+      momentDrop.classList.remove('dragover')
+      handleMomentFiles(e.dataTransfer.files)
+    })
+
+    // ---------- Site Settings ----------
+    function renderSocialList() {
+      const wrap = $('socialList')
+      wrap.innerHTML = ''
+      const list = (state.site && state.site.social) || []
+      if (!list.length) {
+        wrap.innerHTML = '<div class="muted">暂无社交链接，点击上方「+ 添加社交链接」添加。</div>'
+        return
+      }
+      list.forEach((item, idx) => {
+        const row = document.createElement('div')
+        row.className = 'social-row'
+        row.innerHTML = `
+          <input data-k="icon" placeholder="图标类名，如 fab fa-github" value="${escapeAttr(item.icon)}">
+          <input data-k="url" placeholder="链接地址，如 https://..." value="${escapeAttr(item.url)}">
+          <input data-k="title" placeholder="名称，如 GitHub" value="${escapeAttr(item.title)}">
+          <input data-k="color" placeholder="颜色，如 #24292e" value="${escapeAttr(item.color)}">
+          <button class="btn sm danger" type="button">删</button>
+        `
+        row.querySelectorAll('input').forEach((inp) => {
+          inp.addEventListener('input', () => {
+            item[inp.dataset.k] = inp.value
+          })
+        })
+        row.querySelector('button').addEventListener('click', () => {
+          state.site.social.splice(idx, 1)
+          renderSocialList()
+        })
+        wrap.appendChild(row)
+      })
+    }
+
+    function updateSitePreviews() {
+      const avatar = $('siteAvatar').value.trim() || '/img/avatar.svg'
+      $('siteAvatarPreview').src = avatar
+      const bg = $('siteHomeBg').value.trim()
+      $('siteHomeBgPreview').src = bg || '/img/avatar.svg'
+      $('siteHomeBgPreview').style.opacity = bg ? '1' : '0.35'
+    }
+
+    async function loadSiteSettings() {
+      const res = await api('/api/site')
+      state.site = res.site
+      const s = state.site
+      $('brandTitle').textContent = `${s.title || '匿名邮客'} · 内容管理台`
+      $('siteTitle').value = s.title || ''
+      $('siteAuthor').value = s.author || ''
+      $('siteSubtitle').value = s.subtitle || ''
+      $('siteDesc').value = s.description || ''
+      $('siteAvatar').value = s.avatar || ''
+      $('siteFavicon').value = s.favicon || ''
+      $('siteHomeBg').value = s.home_background || ''
+      $('siteDefaultTopImg').value = s.default_top_img || ''
+      $('siteAuthorDesc').value = s.author_description || ''
+      $('siteSubLines').value = (s.subtitle_lines || []).join('\n')
+      $('siteSubEnable').checked = s.subtitle_enable !== false
+      $('siteSubEffect').checked = s.subtitle_effect === true
+      $('siteAsideEnable').checked = s.aside_enable !== false
+      $('siteCoverIndex').checked = s.cover_index_enable === true
+      $('siteReadmode').checked = s.readmode !== false
+      $('siteDarkmode').checked = s.darkmode_enable !== false
+      updateSitePreviews()
+      renderSocialList()
+    }
+
+    $('siteAvatar').addEventListener('input', updateSitePreviews)
+    $('siteHomeBg').addEventListener('input', updateSitePreviews)
+    $('syncFaviconBtn').addEventListener('click', () => {
+      $('siteFavicon').value = $('siteAvatar').value.trim()
+      toast('已同步头像地址到网站图标', 'info')
+    })
+    $('clearHomeBgBtn').addEventListener('click', () => { $('siteHomeBg').value = ''; updateSitePreviews() })
+    $('clearTopImgBtn').addEventListener('click', () => { $('siteDefaultTopImg').value = '' })
+    $('addSocialBtn').addEventListener('click', () => {
+      if (!state.site) return
+      state.site.social.push({ icon: 'fas fa-link', url: '', title: '', color: '#4a7dbe' })
+      renderSocialList()
+    })
+
+    function bindSiteImageUpload(btnId, fileId, inputId, label) {
+      $(btnId).addEventListener('click', () => $(fileId).click())
+      $(fileId).addEventListener('change', async (e) => {
+        const file = e.target.files[0]
+        if (!file) return
+        const prog = $('siteUploadProgress')
+        try {
+          prog.textContent = `正在上传${label}到阿里云 OSS：${file.name}...`
+          const res = await uploadFileToOss(file, 'site')
+          $(inputId).value = res.url
+          updateSitePreviews()
+          toast(`${label}已上传，记得点击右上角「保存站点设置」`, 'ok')
+        } catch (err) {
+          toast(err.message, 'err')
+        } finally {
+          prog.textContent = ''
+          e.target.value = ''
+        }
+      })
+    }
+    bindSiteImageUpload('uploadAvatarBtn', 'avatarFileInput', 'siteAvatar', '头像')
+    bindSiteImageUpload('uploadHomeBgBtn', 'homeBgFileInput', 'siteHomeBg', '首页背景图')
+    bindSiteImageUpload('uploadTopImgBtn', 'topImgFileInput', 'siteDefaultTopImg', '默认顶图')
+
+    $('saveSiteBtn').addEventListener('click', async () => {
+      const payload = {
+        title: $('siteTitle').value.trim(),
+        author: $('siteAuthor').value.trim(),
+        subtitle: $('siteSubtitle').value.trim(),
+        description: $('siteDesc').value.trim(),
+        avatar: $('siteAvatar').value.trim(),
+        favicon: $('siteFavicon').value.trim(),
+        home_background: $('siteHomeBg').value.trim(),
+        default_top_img: $('siteDefaultTopImg').value.trim(),
+        author_description: $('siteAuthorDesc').value.trim(),
+        subtitle_lines: $('siteSubLines').value,
+        subtitle_enable: $('siteSubEnable').checked,
+        subtitle_effect: $('siteSubEffect').checked,
+        aside_enable: $('siteAsideEnable').checked,
+        cover_index_enable: $('siteCoverIndex').checked,
+        readmode: $('siteReadmode').checked,
+        darkmode_enable: $('siteDarkmode').checked,
+        social: (state.site && state.site.social) || []
+      }
+      try {
+        await api('/api/site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site: payload })
+        })
+        await loadSiteSettings()
+        toast('站点设置已保存！可点「预览博客」查看或「推送上线」发布', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    // ---------- OSS Asset Library ----------
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+      return `${(bytes / 1024 / 1024).toFixed(2)} MB`
+    }
+
+    function currentAssetPrefix() {
+      const base = ((state.config && state.config.prefix) || 'blog').replace(/^\/+|\/+$/g, '')
+      const sub = $('assetFolderFilter').value
+      if (!sub) return base ? `${base}/` : ''
+      return base ? `${base}/${sub}` : sub
+    }
+
+    async function loadAssets(reset = true) {
+      const grid = $('assetGrid')
+      const prog = $('assetProgress')
+      if (!state.config || !state.config.configured) {
+        grid.innerHTML = '<div class="muted">请先在「OSS 配置」中填写阿里云 OSS 信息后再浏览素材库。</div>'
+        return
+      }
+      if (reset) {
+        state.assets = []
+        state.assetsNextToken = ''
+      }
+      prog.textContent = '正在从阿里云 OSS 加载素材列表...'
+      try {
+        const params = new URLSearchParams()
+        const prefix = currentAssetPrefix()
+        if (prefix) params.set('prefix', prefix)
+        if (!reset && state.assetsNextToken) params.set('continuationToken', state.assetsNextToken)
+        const res = await api(`/api/oss/objects?${params.toString()}`)
+        state.assets = reset ? (res.items || []) : state.assets.concat(res.items || [])
+        state.assetsNextToken = res.isTruncated ? (res.nextToken || '') : ''
+        state.assetsLoaded = true
+        renderAssets()
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        prog.textContent = ''
+      }
+    }
+
+    function renderAssets() {
+      const kw = $('assetSearchInput').value.trim().toLowerCase()
+      const filtered = kw
+        ? state.assets.filter((item) => item.key.toLowerCase().includes(kw) || item.name.toLowerCase().includes(kw))
+        : state.assets
+      $('assetCount').textContent = String(filtered.length)
+      $('loadMoreAssetsBtn').style.display = state.assetsNextToken ? 'inline-flex' : 'none'
+
+      const grid = $('assetGrid')
+      grid.innerHTML = ''
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="muted">当前目录下暂无素材文件。</div>'
+        return
+      }
+      filtered.forEach((item) => {
+        const card = document.createElement('div')
+        card.className = 'asset-card'
+        const mediaHtml = item.isImage
+          ? `<img src="${escapeAttr(item.url)}" alt="${escapeAttr(item.name)}" loading="lazy">`
+          : item.isAudio
+            ? `<audio controls preload="none" src="${escapeAttr(item.url)}"></audio>`
+            : `<span class="muted">${escapeHtml(item.name.split('.').pop() || 'FILE').toUpperCase()}</span>`
+        const dateStr = item.lastModified ? item.lastModified.slice(0, 10) : ''
+        card.innerHTML = `
+          <div class="asset-media">${mediaHtml}</div>
+          <div class="asset-meta">
+            <div class="asset-name">${escapeHtml(item.name)}</div>
+            <div class="muted">${escapeHtml(formatFileSize(item.size))} · ${escapeHtml(dateStr)}</div>
+            <div class="muted" style="word-break:break-all; font-size:11px; margin-top:2px;">${escapeHtml(item.key)}</div>
+          </div>
+          <div class="asset-actions">
+            <button class="btn sm" data-act="copy">复制直链</button>
+            ${item.isImage ? '<button class="btn sm" data-act="md">复制 MD</button>' : ''}
+            <button class="btn sm danger" data-act="del">删除</button>
+          </div>
+        `
+        const imgEl = card.querySelector('.asset-media img')
+        if (imgEl) {
+          imgEl.addEventListener('click', () => {
+            $('lightboxImg').src = item.url
+            $('lightbox').classList.add('open')
+          })
+        }
+        card.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(item.url))
+        const mdBtn = card.querySelector('[data-act="md"]')
+        if (mdBtn) {
+          mdBtn.addEventListener('click', () => copyText(`![${item.name.replace(/\.[^.]+$/, '')}](${item.url})`))
+        }
+        card.querySelector('[data-act="del"]').addEventListener('click', async () => {
+          if (!confirm(`确定从阿里云 OSS 永久删除文件吗？\n${item.key}\n（注意：如果博客文章/相册正在引用它，删除后会无法显示）`)) return
+          try {
+            await api(`/api/oss/objects?key=${encodeURIComponent(item.key)}`, { method: 'DELETE' })
+            state.assets = state.assets.filter((x) => x.key !== item.key)
+            renderAssets()
+            toast('已从阿里云 OSS 删除该文件', 'ok')
+          } catch (err) {
+            toast(err.message, 'err')
+          }
+        })
+        grid.appendChild(card)
+      })
+    }
+
+    $('refreshAssetsBtn').addEventListener('click', () => loadAssets(true))
+    $('assetFolderFilter').addEventListener('change', () => loadAssets(true))
+    $('assetSearchInput').addEventListener('input', renderAssets)
+    $('loadMoreAssetsBtn').addEventListener('click', () => loadAssets(false))
+    $('assetUploadBtn').addEventListener('click', () => $('assetUploadInput').click())
+    $('assetUploadInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files)
+      if (!files.length) return
+      const prog = $('assetProgress')
+      try {
+        for (let i = 0; i < files.length; i++) {
+          prog.textContent = `正在上传第 ${i + 1} / ${files.length} 个文件：${files[i].name}...`
+          const kind = files[i].type.startsWith('audio/') ? 'music' : 'album'
+          await uploadFileToOss(files[i], kind)
+        }
+        toast(`成功上传 ${files.length} 个文件到阿里云 OSS`, 'ok')
+        await loadAssets(true)
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        prog.textContent = ''
+        e.target.value = ''
+      }
+    })
+
+    // ---------- Custom Pages & Navigation Menu ----------
+    async function loadPagesAndMenu() {
+      const res = await api('/api/pages')
+      state.pages = res.pages || []
+      state.menu = res.menu || []
+      if (!state.pages.some((p) => p.id === state.selectedPageId) && state.pages.length) {
+        state.selectedPageId = state.pages[0].id
+      }
+      renderMenuList()
+      renderCustomPages()
+    }
+
+    function renderMenuList() {
+      const wrap = $('menuList')
+      wrap.innerHTML = ''
+      state.menu.forEach((item, idx) => {
+        const row = document.createElement('div')
+        row.className = 'menu-row'
+        row.innerHTML = `
+          <input data-k="name" placeholder="菜单名称，如 首页" value="${escapeAttr(item.name)}">
+          <input data-k="path" placeholder="路径，如 / 或 /moments/" value="${escapeAttr(item.path)}">
+          <input data-k="icon" placeholder="图标类名，如 fas fa-house" value="${escapeAttr(item.icon)}">
+          <div style="display:flex; gap:4px;">
+            <button class="btn sm" data-act="up" type="button" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn sm" data-act="down" type="button" ${idx === state.menu.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn sm danger" data-act="del" type="button">删</button>
+          </div>
+        `
+        row.querySelectorAll('input').forEach((inp) => {
+          inp.addEventListener('input', () => { item[inp.dataset.k] = inp.value })
+        })
+        row.querySelector('[data-act="up"]').addEventListener('click', () => {
+          if (idx === 0) return
+          ;[state.menu[idx - 1], state.menu[idx]] = [state.menu[idx], state.menu[idx - 1]]
+          renderMenuList()
+        })
+        row.querySelector('[data-act="down"]').addEventListener('click', () => {
+          if (idx >= state.menu.length - 1) return
+          ;[state.menu[idx + 1], state.menu[idx]] = [state.menu[idx], state.menu[idx + 1]]
+          renderMenuList()
+        })
+        row.querySelector('[data-act="del"]').addEventListener('click', () => {
+          if (state.menu.length <= 1) return toast('导航菜单至少保留 1 项', 'err')
+          state.menu.splice(idx, 1)
+          renderMenuList()
+        })
+        wrap.appendChild(row)
+      })
+    }
+
+    $('addMenuBtn').addEventListener('click', () => {
+      state.menu.push({ name: '新菜单', path: '/', icon: 'fas fa-star' })
+      renderMenuList()
+    })
+
+    $('saveMenuBtn').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/pages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ menu: state.menu })
+        })
+        state.menu = res.menu
+        renderMenuList()
+        toast('顶部导航菜单已保存到 _config.butterfly.yml', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    function renderCustomPages() {
+      const tabs = $('pageTabs')
+      tabs.innerHTML = ''
+      state.pages.forEach((p) => {
+        const btn = document.createElement('button')
+        btn.type = 'button'
+        btn.className = `scope-btn ${p.id === state.selectedPageId ? 'active' : ''}`
+        btn.textContent = p.label
+        btn.addEventListener('click', () => {
+          state.selectedPageId = p.id
+          renderCustomPages()
+        })
+        tabs.appendChild(btn)
+      })
+      const cur = state.pages.find((p) => p.id === state.selectedPageId)
+      if (!cur) return
+      $('customPageTitle').value = cur.title || ''
+      $('customPageBody').value = cur.body || ''
+      $('customPageHint').textContent = `页面路径：${cur.route} · ${cur.hint || ''}`
+    }
+
+    $('savePageBtn').addEventListener('click', async () => {
+      const cur = state.pages.find((p) => p.id === state.selectedPageId)
+      if (!cur) return
+      try {
+        const res = await api('/api/pages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            page: {
+              id: cur.id,
+              title: $('customPageTitle').value.trim(),
+              body: $('customPageBody').value
+            }
+          })
+        })
+        state.pages = res.pages
+        renderCustomPages()
+        toast(`页面「${cur.label}」已保存`, 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      }
+    })
+
+    // ---------- Local Blog Preview ----------
+    $('previewBtn').addEventListener('click', async () => {
+      const btn = $('previewBtn')
+      btn.disabled = true
+      btn.textContent = '启动预览中...'
+      try {
+        const res = await api('/api/preview/start', { method: 'POST' })
+        window.open(res.url || 'http://localhost:4000/', '_blank', 'noopener')
+        toast('已在新标签页打开本地博客预览 (http://localhost:4000/)', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        btn.disabled = false
+        btn.textContent = '预览博客'
+      }
+    })
+
     // ---------- Build & Check ----------
     $('buildBtn').addEventListener('click', async () => {
       const btn = $('buildBtn')
@@ -1154,13 +2651,13 @@
         toast(err.message, 'err')
       } finally {
         btn.disabled = false
-        btn.textContent = '构建并校验'
+        btn.textContent = '构建校验'
       }
     })
 
     // ---------- Publish (Commit & Push) ----------
     $('publishBtn').addEventListener('click', async () => {
-      if (!confirm('将自动校验博客、提交相册/歌单变更并推送到 GitHub (master) 发布上线，继续吗？')) return
+      if (!confirm('将自动校验博客、提交站点设置与文章/动态/相册/歌单变更并推送到 GitHub (master) 发布上线，继续吗？')) return
       const btn = $('publishBtn')
       btn.disabled = true
       btn.textContent = '推送中...'
@@ -1186,7 +2683,8 @@
 
     ;(async function init() {
       try {
-        await Promise.all([loadConfig(), loadAlbums(), loadMusic()])
+        resetMomentForm()
+        await Promise.all([loadConfig(), loadSiteSettings(), loadPagesAndMenu(), loadPosts(), loadMoments(), loadAlbums(), loadMusic()])
       } catch (err) {
         toast(err.message, 'err')
       }
