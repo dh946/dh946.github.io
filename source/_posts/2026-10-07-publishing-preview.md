@@ -1,12 +1,11 @@
 ---
-title: 测试文章：把日常写成自己的故事
-date: 2026-10-07 12:10:00
+title: 把日常写成自己的故事
+date: "2026-10-07 20:10:00"
 categories:
   - 博客记录
 tags:
-  - 测试
   - 写作
-cover: /img/demo-album/cafe.svg
+cover: https://picture946.oss-cn-beijing.aliyuncs.com/2022/04/04/20220404225222006.jpg
 description: 一篇用于预览文章排版与发布方式的测试内容。
 ---
 
@@ -29,4 +28,3 @@ description: 一篇用于预览文章排版与发布方式的测试内容。
 ## 发布流程
 
 在内容管理界面新建文章、填写标题和正文并保存；保存会提交到 GitHub，源码分支上的检查通过后生成预览包。首次正式上线前，还需要完成站点迁移验收。
-
