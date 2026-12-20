@@ -12,7 +12,7 @@ index_img: null
 default_top_img: https://picture946.oss-cn-beijing.aliyuncs.com/2022/04/04/20220404225222006.jpg
 disable_top_img: false
 cover:
-  index_enable: false
+  index_enable: true
   aside_enable: false
   archives_enable: false
 aside:
@@ -27,7 +27,7 @@ busuanzi:
   page_pv: false
 subtitle:
   enable: true
-  effect: false
+  effect: true
   source: false
   sub:
     - 把日常写下来，让生活留下回声。
@@ -46,7 +46,7 @@ pjax:
   enable: true
   exclude: []
 darkmode:
-  enable: true
+  enable: false
   button: true
   autoChangeMode: 1
 inject:
