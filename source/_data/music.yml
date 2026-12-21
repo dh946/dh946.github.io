@@ -3,10 +3,14 @@ autoplay: false
 loop: all
 tracks:
   - title: 突然的自我
+    playlist: 民谣
     file: https://picture946.oss-cn-beijing.aliyuncs.com/blog/music/2026/12/20261221-1797864356140-c24ec10e.mp3
   - title: 关于郑州的记忆
+    playlist: 民谣
     file: https://picture946.oss-cn-beijing.aliyuncs.com/blog/music/2026/12/20261221-1797864840907-25f8b443.aac
   - title: 关于郑州的记忆
+    playlist: 民谣
     file: https://picture946.oss-cn-beijing.aliyuncs.com/blog/music/2026/12/20261221-1797864876000-0690088d.mp3
   - title: 关于郑州的记忆2
+    playlist: 民谣
     file: https://picture946.oss-cn-beijing.aliyuncs.com/blog/music/2026/12/20261221-1797864929858-2b48266d.aac
