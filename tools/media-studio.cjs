@@ -325,8 +325,10 @@ function readMusic() {
     ? data.tracks.map((t) => ({
         title: String(t.title || ''),
         artist: String(t.artist || ''),
+        playlist: String(t.playlist || ''),
         file: String(t.file || ''),
-        cover: String(t.cover || '')
+        cover: String(t.cover || ''),
+        lrc: String(t.lrc || '')
       }))
     : []
   return {
@@ -344,15 +346,19 @@ function validateAndSaveMusic(payload) {
   const tracks = tracksInput.map((track, idx) => {
     const title = String(track.title || '').trim()
     const artist = String(track.artist || '').trim()
+    const playlist = String(track.playlist || '').trim()
     const file = String(track.file || '').trim()
     const cover = String(track.cover || '').trim()
+    const lrc = String(track.lrc || '').trim()
     if (!title) throw new Error(`第 ${idx + 1} 首曲目缺少名称`)
     if (!isLocalOrHttps(file)) throw new Error(`曲目「${title}」的音频地址须以 / 或 https:// 开头`)
     if (cover && !isLocalOrHttps(cover)) throw new Error(`曲目「${title}」的封面地址须以 / 或 https:// 开头`)
     const item = { title }
     if (artist) item.artist = artist
+    if (playlist) item.playlist = playlist
     item.file = file
     if (cover) item.cover = cover
+    if (lrc) item.lrc = lrc
     return item
   })
 
@@ -561,6 +567,8 @@ function readPostsInDir(dir) {
         tags: toStringList(frontmatter.tags),
         cover: String(frontmatter.cover || ''),
         description: String(frontmatter.description || ''),
+        password: String(frontmatter.password || ''),
+        abstract: String(frontmatter.abstract || ''),
         body
       }
     })
@@ -615,6 +623,12 @@ function savePost(payload, scope = 'published') {
   if (tags.length) frontmatter.tags = tags
   if (cover) frontmatter.cover = cover
   if (description) frontmatter.description = description
+  const password = String(payload.password || '').trim()
+  const abstract = String(payload.abstract || '').trim()
+  if (password) {
+    frontmatter.password = password
+    if (abstract) frontmatter.abstract = abstract
+  }
 
   const fmText = yaml.dump(frontmatter, {
     lineWidth: -1,
@@ -697,6 +711,10 @@ function readSiteSettings() {
     cover_index_enable: Boolean(themeCfg.cover && themeCfg.cover.index_enable === true),
     readmode: themeCfg.readmode !== false,
     darkmode_enable: !(themeCfg.darkmode && themeCfg.darkmode.enable === false),
+    site_lock_enabled: siteData.site_lock_enabled === true,
+    site_lock_has_password: Boolean(siteData.site_lock_hash),
+    site_lock_title: String(siteData.site_lock_title || ''),
+    site_lock_message: String(siteData.site_lock_message || ''),
     social: parseSocialList(themeCfg.social)
   }
 }
@@ -733,6 +751,17 @@ function saveSiteSettings(payload) {
   // 2. Update source/_data/site.yml
   const siteData = readYamlSafe(SITE_DATA_FILE, {})
   siteData.home_background = homeBg
+  const newLockPass = String(payload.site_lock_password || '').trim()
+  if (newLockPass) {
+    siteData.site_lock_hash = crypto.createHash('sha256').update(newLockPass, 'utf8').digest('hex')
+  }
+  const wantLock = Boolean(payload.site_lock_enabled)
+  if (wantLock && !siteData.site_lock_hash) {
+    throw new Error('开启整站密码锁前，请先设置访问密码')
+  }
+  siteData.site_lock_enabled = wantLock
+  siteData.site_lock_title = String(payload.site_lock_title || '').trim()
+  siteData.site_lock_message = String(payload.site_lock_message || '').trim()
   writeYamlSafe(SITE_DATA_FILE, siteData)
 
   // 3. Update _config.butterfly.yml

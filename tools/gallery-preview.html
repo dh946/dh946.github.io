@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>相册三种展示风格对比预览（不改 albums.yml 数据结构）</title>
+  <style>
+    :root {
+      --accent: #b45f48;
+      --paper: #fbf8f3;
+      --ink: #2c241f;
+      --muted: #75685f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(251, 248, 243, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(83, 65, 53, .12);
+      padding: 14px 20px;
+    }
+    .bar {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .bar h1 { margin: 0; font-size: 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      border: 1px solid rgba(83, 65, 53, .18);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    main {
+      max-width: 1120px;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+    .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* ① 杂志 / 拍立得画廊风 */
+    .hero-blur {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 26px;
+      box-shadow: 0 16px 40px rgba(45, 33, 25, .14);
+    }
+    .hero-blur::before {
+      content: '';
+      position: absolute;
+      inset: -16px;
+      background: url('../source/img/demo-album/coast.svg') center/cover no-repeat;
+      filter: blur(12px) brightness(.72);
+    }
+    .hero-blur-inner {
+      position: relative;
+      padding: 28px;
+      color: #fff;
+    }
+    .hero-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.22);
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .hero-blur h2 { margin: 0 0 6px; font-size: 26px; }
+    .hero-blur p { margin: 0; opacity: .9; font-size: 14px; }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .polaroid {
+      position: relative;
+      background: #fff;
+      padding: 12px 12px 18px;
+      border-radius: 6px;
+      box-shadow: 0 10px 26px rgba(45, 33, 25, .11);
+      cursor: zoom-in;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .polaroid:nth-child(odd) { transform: rotate(-1.2deg); }
+    .polaroid:nth-child(even) { transform: rotate(1deg); }
+    .polaroid:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.02);
+      box-shadow: 0 18px 36px rgba(45, 33, 25, .18);
+      z-index: 2;
+    }
+    .polaroid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+    .polaroid .cap {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .glass-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(25, 22, 20, .52);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* ② 真瀑布流排版（Masonry） */
+    .masonry {
+      column-count: 3;
+      column-gap: 16px;
+    }
+    @media (max-width: 860px) { .masonry { column-count: 2; } }
+    @media (max-width: 520px) { .masonry { column-count: 1; } }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(45, 33, 25, .08);
+      cursor: zoom-in;
+      position: relative;
+      transition: transform .2s ease;
+    }
+    .masonry-item:hover { transform: translateY(-3px); }
+    .masonry-item img { display: block; width: 100%; height: auto; }
+    .masonry-item .meta {
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ③ 沉浸画廊 + 全屏灯箱重点演示 */
+    .gallery-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .strip-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      cursor: zoom-in;
+      background: #eee;
+    }
+    .strip-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .35s ease;
+    }
+    .strip-card:hover img { transform: scale(1.08); }
+    .strip-card .hint {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 20px 12px 10px;
+      background: linear-gradient(transparent, rgba(0,0,0,.6));
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Fullscreen Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(12, 14, 18, .92);
+      backdrop-filter: blur(10px);
+      color: #fff;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 88vw;
+      max-height: 82vh;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.55);
+      transition: transform .2s ease;
+    }
+    .lb-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .lb-btn:hover { background: rgba(255,255,255,.25); }
+    .lb-prev { left: 18px; }
+    .lb-next { right: 18px; }
+    .lb-top {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    .lb-close {
+      border: 1px solid rgba(255,255,255,.3);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>相册展示风格对比预览</h1>
+      <div class="tabs">
+        <button class="tab active" data-view="polaroid">① 杂志 / 拍立得画廊风</button>
+        <button class="tab" data-view="masonry">② 真瀑布流排版</button>
+        <button class="tab" data-view="lightbox">③ 沉浸网格 + 全屏灯箱</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-polaroid" class="view active">
+      <p class="desc"><strong>风格 ① 杂志 / 拍立得画廊风</strong>：顶部使用相册封面做模糊沉浸横幅，下方每张照片像实体拍立得相纸微微错落倾斜，悬停回正放大，很有胶片和生活杂志感。</p>
+      <div class="hero-blur">
+        <div class="hero-blur-inner">
+          <span class="hero-pill">2026-10-07 · 6 张照片</span>
+          <h2>海边散步的一天</h2>
+          <p>用同样的 <code>albums.yml</code> 数据结构，零改动直接换上杂志画廊外观。</p>
+        </div>
+      </div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+    </section>
+
+    <section id="view-masonry" class="view">
+      <p class="desc"><strong>风格 ② 真瀑布流排版（Masonry）</strong>：自动按照片真实横竖比例错落排列，<strong>不会强制裁切</strong>人像或风景长图，照片多的时候视觉呼吸感最好。</p>
+      <div class="masonry" id="masonryGrid"></div>
+    </section>
+
+    <section id="view-lightbox" class="view">
+      <p class="desc"><strong>风格 ③ 沉浸方格 + 全屏灯箱（Lightbox）</strong>：列表整齐利落，点击任意照片可全屏放大，支持 <strong>键盘 ← / → / Esc 翻页</strong>、页码指示和查看原图。（其实上面 ① 和 ② 也可以直接叠加这个全屏灯箱！）</p>
+      <div class="gallery-strip" id="stripGrid"></div>
+    </section>
+  </main>
+
+  <div id="lightbox" class="lightbox">
+    <div class="lb-top">
+      <span id="lbCounter">1 / 1</span>
+      <div style="display:flex; gap:8px;">
+        <a id="lbRaw" href="#" target="_blank" rel="noopener" class="lb-close" style="text-decoration:none;">查看原图</a>
+        <button id="lbClose" class="lb-close">关闭 (Esc)</button>
+      </div>
+    </div>
+    <button id="lbPrev" class="lb-btn lb-prev" aria-label="上一张">‹</button>
+    <img id="lbImg" src="" alt="大图预览">
+    <button id="lbNext" class="lb-btn lb-next" aria-label="下一张">›</button>
+  </div>
+
+  <script>
+    const photos = [
+      { url: '../source/img/demo-album/coast.svg', title: '海边日落', ratio: '16/10' },
+      { url: '../source/img/demo-album/cafe.svg', title: '窗边咖啡（竖图示意）', ratio: '3/4' },
+      { url: '../source/img/demo-album/shore.svg', title: '岸边浪花', ratio: '4/3' },
+      { url: '../source/img/demo-album/cafe.svg', title: '午后光线（宽图示意）', ratio: '16/9' },
+      { url: '../source/img/demo-album/shore.svg', title: '黄昏沙滩（竖图示意）', ratio: '4/5' },
+      { url: '../source/img/demo-album/coast.svg', title: '远处的海平线', ratio: '4/3' }
+    ]
+
+    let currentIdx = 0
+    const lb = document.getElementById('lightbox')
+    const lbImg = document.getElementById('lbImg')
+    const lbCounter = document.getElementById('lbCounter')
+    const lbRaw = document.getElementById('lbRaw')
+
+    function openLightbox(idx) {
+      currentIdx = (idx + photos.length) % photos.length
+      lbImg.src = photos[currentIdx].url
+      lbRaw.href = photos[currentIdx].url
+      lbCounter.textContent = `${currentIdx + 1} / ${photos.length} · ${photos[currentIdx].title}`
+      lb.classList.add('open')
+    }
+    function closeLightbox() { lb.classList.remove('open') }
+
+    document.getElementById('lbClose').onclick = closeLightbox
+    document.getElementById('lbPrev').onclick = (e) => { e.stopPropagation(); openLightbox(currentIdx - 1) }
+    document.getElementById('lbNext').onclick = (e) => { e.stopPropagation(); openLightbox(currentIdx + 1) }
+    lb.onclick = (e) => { if (e.target === lb) closeLightbox() }
+    window.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('open')) return
+      if (e.key === 'Escape') closeLightbox()
+      if (e.key === 'ArrowLeft') openLightbox(currentIdx - 1)
+      if (e.key === 'ArrowRight') openLightbox(currentIdx + 1)
+    })
+
+    // Render ①
+    const pGrid = document.getElementById('polaroidGrid')
+    photos.forEach((p, i) => {
+      const el = document.createElement('div')
+      el.className = 'polaroid'
+      el.innerHTML = `<span class="glass-badge">${i + 1} / ${photos.length}</span><img src="${p.url}" alt="${p.title}"><div class="cap"><span>${p.title}</span><span>点击放大</span></div>`
+      el.onclick = () => openLightbox(i)
+      pGrid.appendChild(el)
+    })
+
+    // Render ②
+    const mGrid = document.getElementById('masonryGrid')
+    photos.forEach((p, i) => {
+      const el = document.createElement('div')
+      el.className = 'masonry-item'
+      el.innerHTML = `<img src="${p.url}" alt="${p.title}" style="aspect-ratio:${p.ratio}; object-fit:cover;"><div class="meta">${p.title}</div>`
+      el.onclick = () => openLightbox(i)
+      mGrid.appendChild(el)
+    })
+
+    // Render ③
+    const sGrid = document.getElementById('stripGrid')
+    photos.forEach((p, i) => {
+      const el = document.createElement('div')
+      el.className = 'strip-card'
+      el.innerHTML = `<img src="${p.url}" alt="${p.title}"><div class="hint"><span>${p.title}</span><span>#${i + 1}</span></div>`
+      el.onclick = () => openLightbox(i)
+      sGrid.appendChild(el)
+    })
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn))
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${btn.dataset.view}`))
+      }
+    })
+  </script>
+</body>
+</html>

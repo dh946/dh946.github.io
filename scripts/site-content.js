@@ -72,9 +72,19 @@ hexo.extend.generator.register('album-pages', function (locals) {
   const albums = albumsFrom(locals.data)
   return albums.map(album => {
     const path = `gallery/${album.slug}/index.html`
-    const content = `<div class="album-hero"><p>${escapeHtml(album.description || '')}</p><p class="album-eyebrow">${escapeHtml(formatDate(album.date))} · ${album.photos.length} 张照片</p></div>
-      <div class="album-photo-grid">${album.photos.map((photo, index) => `<figure><img src="${escapeHtml(photo)}" alt="${escapeHtml(`${album.title} · 照片 ${index + 1}`)}" loading="lazy" decoding="async"><figcaption>照片 ${index + 1}</figcaption></figure>`).join('')}</div>
-      <p><a href="/gallery/">← 返回相册</a></p>`
+    const count = album.photos.length
+    const coverEsc = escapeHtml(album.cover)
+    const content = `<div class="album-hero-banner" style="--album-cover: url('${coverEsc}')">
+        <div class="album-hero-inner">
+          <span class="album-hero-pill">${escapeHtml(formatDate(album.date))} · ${count} 张照片</span>
+          <h2>${escapeHtml(album.title)}</h2>
+          ${album.description ? `<p>${escapeHtml(album.description)}</p>` : ''}
+        </div>
+      </div>
+      <div class="album-masonry" data-album-gallery>
+        ${album.photos.map((photo, index) => `<figure class="album-masonry-item" data-index="${index}"><img src="${escapeHtml(photo)}" alt="${escapeHtml(`${album.title} · 照片 ${index + 1}`)}" loading="lazy" decoding="async" data-lightbox-src="${escapeHtml(photo)}" data-lightbox-caption="${escapeHtml(`${album.title} · ${index + 1} / ${count}`)}"><figcaption>${index + 1} / ${count}</figcaption></figure>`).join('')}
+      </div>
+      <p class="album-back-link"><a href="/gallery/">← 返回相册</a></p>`
     const page = {
       __page: true,
       title: album.title,
@@ -106,8 +116,10 @@ hexo.extend.generator.register('music-config', function (locals) {
     return {
       title: track.title,
       artist: track.artist || '',
+      playlist: typeof track.playlist === 'string' && track.playlist.trim() ? track.playlist.trim() : '',
       file: track.file,
-      cover: track.cover || ''
+      cover: track.cover || '',
+      lrc: typeof track.lrc === 'string' ? track.lrc : ''
     }
   })
   const config = {
@@ -120,6 +132,25 @@ hexo.extend.generator.register('music-config', function (locals) {
   return {
     path: 'js/music-config.js',
     data: () => `window.BLOG_MUSIC_CONFIG=${serialized};`
+  }
+})
+
+hexo.extend.generator.register('site-lock-config', function (locals) {
+  const site = (locals.data && locals.data.site) || {}
+  const lock = {
+    enabled: site.site_lock_enabled === true && Boolean(site.site_lock_hash),
+    passwordHash: typeof site.site_lock_hash === 'string' ? site.site_lock_hash.trim().toLowerCase() : '',
+    title: typeof site.site_lock_title === 'string' && site.site_lock_title.trim()
+      ? site.site_lock_title.trim()
+      : (this.config.title || '访问验证'),
+    message: typeof site.site_lock_message === 'string' && site.site_lock_message.trim()
+      ? site.site_lock_message.trim()
+      : '请输入访问密码后继续浏览'
+  }
+  const serialized = JSON.stringify(lock).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
+  return {
+    path: 'js/site-lock-config.js',
+    data: () => `window.BLOG_SITE_LOCK=${serialized};`
   }
 })
 

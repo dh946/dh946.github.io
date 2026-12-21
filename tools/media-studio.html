@@ -5,6 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
   <title>匿名邮客 · 媒体管理台</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      chtml: {
+        scale: 1.05
+      },
+      startup: {
+        typeset: false
+      },
+      options: {
+        enableMenu: false
+      }
+    }
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js"></script>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -501,6 +519,7 @@
       font-size: 13px;
     }
     .md-preview pre code { background: transparent; padding: 0; }
+    .md-preview .math-display { overflow-x: auto; padding: 4px 0; }
 
     .moment-list { display: flex; flex-direction: column; gap: 14px; }
     .moment-item {
@@ -789,6 +808,22 @@
           <input id="postDesc" placeholder="一句话概括文章内容...">
         </div>
 
+        <div class="asset-preview-row" style="margin-bottom:12px; padding:12px 14px; flex-direction:column; align-items:stretch; gap:10px;">
+          <label class="switch-label" style="font-weight:600;">
+            <input id="postEncryptEnabled" type="checkbox"> 加密此文章（hexo-blog-encrypt AES 加密，未输入密码无法查看正文）
+          </label>
+          <div id="postEncryptFields" class="form-grid" style="margin-bottom:0; display:none;">
+            <div class="field">
+              <label for="postPassword">文章访问密码</label>
+              <input id="postPassword" type="text" placeholder="设置解锁密码">
+            </div>
+            <div class="field">
+              <label for="postAbstract">未解锁提示语（可选）</label>
+              <input id="postAbstract" placeholder="例如：这是一篇私密文章，请输入密码阅读">
+            </div>
+          </div>
+        </div>
+
         <div class="md-toolbar">
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button id="insertPostImgBtn" class="btn sm" type="button">插入图片（传到阿里云 OSS）</button>
@@ -967,6 +1002,10 @@
             <input id="trackArtist" placeholder="例如：周杰伦">
           </div>
           <div class="field">
+            <label for="trackPlaylist">歌单分类（可选）</label>
+            <input id="trackPlaylist" placeholder="例如：流行 / 轻音乐 / 翻唱">
+          </div>
+          <div class="field">
             <label for="trackAudioFile">音频文件（上传到 OSS）</label>
             <input id="trackAudioFile" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac">
           </div>
@@ -985,6 +1024,7 @@
         <div class="inline-row">
           <input id="manualTrackTitle" placeholder="曲目名称">
           <input id="manualTrackArtist" placeholder="作者（可选）">
+          <input id="manualTrackPlaylist" placeholder="歌单分类（可选）">
           <input id="manualTrackUrl" placeholder="音频直链（https://... 或 /music/...）">
           <button id="addManualTrackBtn" class="btn">加入歌单</button>
         </div>
@@ -1171,6 +1211,31 @@
           <button id="addSocialBtn" class="btn sm" type="button">+ 添加社交链接</button>
         </div>
         <div id="socialList" class="social-list"></div>
+
+        <hr style="border:0; border-top:1px solid var(--border); margin:20px 0;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <h2 style="font-size:16px;">整站访问密码锁（纯前端方案）</h2>
+            <div class="muted">仅将密码的 SHA-256 哈希写入 <code>source/_data/site.yml</code>（不存明文密码）；开启后打开博客须输入密码才可浏览。注意：纯前端锁防普通访客与爬虫，不适合存放高敏感隐私。</div>
+          </div>
+          <label class="switch-label" style="font-weight:600;">
+            <input id="siteLockEnabled" type="checkbox"> 开启整站密码锁
+          </label>
+        </div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div class="field">
+            <label for="siteLockPassword">访问密码</label>
+            <input id="siteLockPassword" type="password" placeholder="填写新密码（已设置时留空保持不变）">
+          </div>
+          <div class="field">
+            <label for="siteLockTitle">验证框标题（可选）</label>
+            <input id="siteLockTitle" placeholder="默认使用站点名称">
+          </div>
+          <div class="field">
+            <label for="siteLockMessage">验证提示语（可选）</label>
+            <input id="siteLockMessage" placeholder="请输入访问密码后继续浏览">
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1709,6 +1774,7 @@
       const coverFile = $('trackCoverFile').files[0]
       const title = $('trackTitle').value.trim()
       const artist = $('trackArtist').value.trim()
+      const playlist = $('trackPlaylist').value.trim()
       if (!audioFile) return toast('请先选择一个音频文件', 'err')
       if (!title) return toast('请填写曲目名称', 'err')
 
@@ -1724,10 +1790,11 @@
           const coverRes = await uploadFileToOss(coverFile, 'cover')
           coverUrl = coverRes.url
         }
-        state.music.tracks.push({ title, artist, file: audioRes.url, cover: coverUrl })
+        state.music.tracks.push({ title, artist, playlist, file: audioRes.url, cover: coverUrl })
         await persistMusic(`曲目「${title}」已上传并加入歌单`)
         $('trackTitle').value = ''
         $('trackArtist').value = ''
+        $('trackPlaylist').value = ''
         $('trackAudioFile').value = ''
         $('trackCoverFile').value = ''
       } catch (err) {
@@ -1741,13 +1808,15 @@
     $('addManualTrackBtn').addEventListener('click', async () => {
       const title = $('manualTrackTitle').value.trim()
       const artist = $('manualTrackArtist').value.trim()
+      const playlist = $('manualTrackPlaylist').value.trim()
       const file = $('manualTrackUrl').value.trim()
       if (!title || !file) return toast('请填写曲目名称和音频直链', 'err')
-      state.music.tracks.push({ title, artist, file, cover: '' })
+      state.music.tracks.push({ title, artist, playlist, file, cover: '' })
       try {
         await persistMusic(`已添加曲目「${title}」`)
         $('manualTrackTitle').value = ''
         $('manualTrackArtist').value = ''
+        $('manualTrackPlaylist').value = ''
         $('manualTrackUrl').value = ''
       } catch (err) {
         state.music.tracks.pop()
@@ -1764,7 +1833,34 @@
     }
 
     function renderSimpleMarkdown(md) {
-      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n')
+      const codeStore = []
+      const mathStore = []
+      const saveCode = (match) => {
+        const token = `STUDIOCODE${codeStore.length}END`
+        codeStore.push(match)
+        return token
+      }
+      // Protect code blocks/spans first so $ inside code is never treated as math
+      let source = String(md || '').replace(/\r\n/g, '\n')
+      source = source.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g, saveCode)
+      source = source.replace(/(`[^`\n]+`)/g, saveCode)
+
+      // Protect display math $$...$$ and inline math $...$
+      source = source.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+        const token = `STUDIOMATHBLOCK${mathStore.length}END`
+        mathStore.push({ display: true, tex: tex.trim() })
+        return `\n${token}\n`
+      })
+      source = source.replace(/(?<!\\)\$(?!\s)((?:\\.|[^$\\\n])+?)(?<!\s)(?<!\\)\$/g, (_, tex) => {
+        const token = `STUDIOMATHINLINE${mathStore.length}END`
+        mathStore.push({ display: false, tex })
+        return token
+      })
+
+      // Restore code blocks/spans
+      source = source.replace(/STUDIOCODE(\d+)END/g, (_, idx) => codeStore[Number(idx)])
+
+      const lines = source.split('\n')
       let html = ''
       let inCode = false
       let inList = false
@@ -1784,35 +1880,67 @@
           if (inList) { html += '</ul>'; inList = false }
           continue
         }
+        const blockMathMatch = trimmed.match(/^STUDIOMATHBLOCK(\d+)END$/)
+        if (blockMathMatch) {
+          if (inList) { html += '</ul>'; inList = false }
+          const entry = mathStore[Number(blockMathMatch[1])]
+          html += `<div class="math-display">$$${escapeHtml(entry ? entry.tex : '')}$$</div>`
+          continue
+        }
         if (/^[-*+]\s+/.test(trimmed)) {
           if (!inList) { html += '<ul>'; inList = true }
-          html += `<li>${formatInlineMd(trimmed.replace(/^[-*+]\s+/, ''))}</li>`
+          html += `<li>${formatInlineMd(trimmed.replace(/^[-*+]\s+/, ''), mathStore)}</li>`
           continue
         }
         if (inList) { html += '</ul>'; inList = false }
         const hMatch = trimmed.match(/^(#{1,4})\s+(.*)$/)
         if (hMatch) {
           const lvl = hMatch[1].length
-          html += `<h${lvl}>${formatInlineMd(hMatch[2])}</h${lvl}>`
+          html += `<h${lvl}>${formatInlineMd(hMatch[2], mathStore)}</h${lvl}>`
         } else if (trimmed.startsWith('>')) {
-          html += `<blockquote>${formatInlineMd(trimmed.replace(/^>\s?/, ''))}</blockquote>`
+          html += `<blockquote>${formatInlineMd(trimmed.replace(/^>\s?/, ''), mathStore)}</blockquote>`
         } else {
-          html += `<p>${formatInlineMd(trimmed)}</p>`
+          html += `<p>${formatInlineMd(trimmed, mathStore)}</p>`
         }
       }
       if (inList) html += '</ul>'
       if (inCode) html += '</code></pre>'
-      return html || '<p class="muted">暂无正文内容</p>'
+      if (!html) return '<p class="muted">暂无正文内容</p>'
+      return html.replace(/STUDIOMATHBLOCK(\d+)END/g, (_, idx) => {
+        const entry = mathStore[Number(idx)]
+        return entry ? `<div class="math-display">$$${escapeHtml(entry.tex)}$$</div>` : ''
+      })
     }
 
-    function formatInlineMd(text) {
+    function formatInlineMd(text, mathStore = []) {
       let s = escapeHtml(text)
       s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => `<img src="${url}" alt="${alt}">`)
       s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`)
       s = s.replace(/`([^`]+)`/g, '<code>$1</code>')
       s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      s = s.replace(/STUDIOMATHINLINE(\d+)END/g, (_, idx) => {
+        const entry = mathStore[Number(idx)]
+        return entry ? `<span class="math-inline">$${escapeHtml(entry.tex)}$</span>` : ''
+      })
       return s
+    }
+
+    function typesetPreviewMath(el) {
+      if (!el) return
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        if (typeof window.MathJax.typesetClear === 'function') {
+          window.MathJax.typesetClear([el])
+        }
+        window.MathJax.typesetPromise([el]).catch(() => {})
+      } else {
+        // MathJax script may still be loading
+        const script = document.getElementById('MathJax-script')
+        if (script && !script.dataset.previewHooked) {
+          script.dataset.previewHooked = '1'
+          script.addEventListener('load', () => typesetPreviewMath(el))
+        }
+      }
     }
 
     function setPostEditorMode(mode) {
@@ -1821,7 +1949,11 @@
       $('postPreview').style.display = isPreview ? 'block' : 'none'
       $('postModeEditBtn').classList.toggle('primary', !isPreview)
       $('postModePreviewBtn').classList.toggle('primary', isPreview)
-      if (isPreview) $('postPreview').innerHTML = renderSimpleMarkdown($('postBody').value)
+      if (isPreview) {
+        const previewEl = $('postPreview')
+        previewEl.innerHTML = renderSimpleMarkdown($('postBody').value)
+        typesetPreviewMath(previewEl)
+      }
     }
 
     $('postModeEditBtn').addEventListener('click', () => setPostEditorMode('edit'))
@@ -1882,7 +2014,7 @@
             .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')
           row.innerHTML = `
             <div>
-              <div class="post-row-title">${escapeHtml(post.title)}</div>
+              <div class="post-row-title">${post.password ? '🔒 ' : ''}${escapeHtml(post.title)}</div>
               <div class="post-row-meta">${escapeHtml(post.date)} · <code>${escapeHtml(post.filename)}</code></div>
             </div>
             <div>${pills}</div>
@@ -1924,6 +2056,11 @@
       $('postTags').value = (post.tags || []).join(', ')
       $('postCover').value = post.cover || ''
       $('postDesc').value = post.description || ''
+      const hasPass = Boolean(post.password)
+      $('postEncryptEnabled').checked = hasPass
+      $('postPassword').value = post.password || ''
+      $('postAbstract').value = post.abstract || ''
+      $('postEncryptFields').style.display = hasPass ? 'grid' : 'none'
       $('postBody').value = post.body || ''
       $('deletePostBtn').style.display = 'inline-flex'
       moveBtn.style.display = 'inline-flex'
@@ -1942,15 +2079,26 @@
       $('postTags').value = ''
       $('postCover').value = ''
       $('postDesc').value = ''
+      $('postEncryptEnabled').checked = false
+      $('postPassword').value = ''
+      $('postAbstract').value = ''
+      $('postEncryptFields').style.display = 'none'
       $('postBody').value = ''
       setPostEditorMode('edit')
       renderPosts()
       $('postTitle').focus()
     })
 
+    $('postEncryptEnabled').addEventListener('change', (e) => {
+      $('postEncryptFields').style.display = e.target.checked ? 'grid' : 'none'
+    })
+
     $('savePostBtn').addEventListener('click', async () => {
       const title = $('postTitle').value.trim()
       if (!title) return toast('请填写文章标题', 'err')
+      const encryptOn = $('postEncryptEnabled').checked
+      const passVal = $('postPassword').value.trim()
+      if (encryptOn && !passVal) return toast('开启文章加密后，请填写访问密码', 'err')
       const dateVal = $('postDate').value
       const payload = {
         filename: state.isCreatingPost ? '' : state.selectedPostFilename,
@@ -1961,6 +2109,8 @@
         tags: $('postTags').value,
         cover: $('postCover').value.trim(),
         description: $('postDesc').value.trim(),
+        password: encryptOn ? passVal : '',
+        abstract: encryptOn ? $('postAbstract').value.trim() : '',
         body: $('postBody').value
       }
       try {
@@ -2302,6 +2452,13 @@
       $('siteCoverIndex').checked = s.cover_index_enable === true
       $('siteReadmode').checked = s.readmode !== false
       $('siteDarkmode').checked = s.darkmode_enable !== false
+      $('siteLockEnabled').checked = s.site_lock_enabled === true
+      $('siteLockPassword').value = ''
+      $('siteLockPassword').placeholder = s.site_lock_has_password
+        ? '已设置密码（留空保持不变）'
+        : '请设置整站访问密码'
+      $('siteLockTitle').value = s.site_lock_title || ''
+      $('siteLockMessage').value = s.site_lock_message || ''
       updateSitePreviews()
       renderSocialList()
     }
@@ -2362,6 +2519,10 @@
         cover_index_enable: $('siteCoverIndex').checked,
         readmode: $('siteReadmode').checked,
         darkmode_enable: $('siteDarkmode').checked,
+        site_lock_enabled: $('siteLockEnabled').checked,
+        site_lock_password: $('siteLockPassword').value.trim(),
+        site_lock_title: $('siteLockTitle').value.trim(),
+        site_lock_message: $('siteLockMessage').value.trim(),
         social: (state.site && state.site.social) || []
       }
       try {
