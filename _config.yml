@@ -58,5 +58,11 @@ time_format: HH:mm:ss
 per_page: 10
 pagination_dir: page
 theme: butterfly
+encrypt:
+  enable: true
+  abstract: 这是一篇加密文章，请输入密码后阅读。
+  message: 请输入密码以解锁内容：
+  wrong_pass_message: 密码不对，请再试一次。
+  wrong_hash_message: 内容校验失败，请刷新页面重试。
 deploy:
   type: ""

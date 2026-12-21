@@ -52,7 +52,10 @@ darkmode:
 inject:
   head:
     - <link rel="stylesheet" href="/css/custom.css">
+    - <script src="/js/site-lock-config.js"></script>
+    - <script src="/js/site-lock.js"></script>
   bottom:
     - <div id="blog-music-player" class="blog-music-player" aria-label="音乐播放器"></div>
     - <script src="/js/music-config.js" defer></script>
     - <script src="/js/music-player.js" defer></script>
+    - <script src="/js/gallery-lightbox.js" defer></script>
