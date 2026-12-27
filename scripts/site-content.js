@@ -6,6 +6,15 @@ const escapeHtml = (value = '') => String(value)
   .replace(/'/g, '&#39;')
 
 const isLocalOrHttps = value => typeof value === 'string' && (/^\/(?!\/)/.test(value) || /^https:\/\//i.test(value))
+const OSS_HOST_RE = /^https:\/\/[^/?#]+\.oss-[^/?#]+\.aliyuncs\.com\//i
+const RASTER_EXT_RE = /\.(?:jpe?g|png|webp|bmp)(?:$|[?#])/i
+const ossThumb = (url, width = 800, quality = 80) => {
+  if (typeof url !== 'string' || !OSS_HOST_RE.test(url) || !RASTER_EXT_RE.test(url) || /[?&]x-oss-process=/i.test(url)) {
+    return url
+  }
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}x-oss-process=image/resize,w_${width},m_lfit/quality,q_${quality}/format,webp`
+}
 const siteData = () => hexo.locals.get('data')
 
 function albumsFrom(data = siteData()) {
@@ -59,7 +68,7 @@ hexo.extend.tag.register('albums', () => {
   if (!albums.length) return '<p class="moments-empty">还没有相册。用手机上传几张照片，创建第一本相册吧。</p>'
   return `<div class="album-grid">${albums.map(album => `
     <a class="album-card" href="/gallery/${encodeURIComponent(album.slug)}/">
-      <img src="${escapeHtml(album.cover)}" alt="${escapeHtml(`${album.title}相册封面`)}" loading="lazy" decoding="async">
+      <img src="${escapeHtml(ossThumb(album.cover, 720, 78))}" alt="${escapeHtml(`${album.title}相册封面`)}" loading="lazy" decoding="async">
       <div class="album-card-copy">
         <span class="album-eyebrow">${escapeHtml(formatDate(album.date))} · ${album.photos.length} 张照片</span>
         <h2>${escapeHtml(album.title)}</h2>
@@ -73,7 +82,7 @@ hexo.extend.generator.register('album-pages', function (locals) {
   return albums.map(album => {
     const path = `gallery/${album.slug}/index.html`
     const count = album.photos.length
-    const coverEsc = escapeHtml(album.cover)
+    const coverEsc = escapeHtml(ossThumb(album.cover, 640, 62))
     const content = `<div class="album-hero-banner" style="--album-cover: url('${coverEsc}')">
         <div class="album-hero-inner">
           <span class="album-hero-pill">${escapeHtml(formatDate(album.date))} · ${count} 张照片</span>
@@ -82,7 +91,7 @@ hexo.extend.generator.register('album-pages', function (locals) {
         </div>
       </div>
       <div class="album-masonry" data-album-gallery>
-        ${album.photos.map((photo, index) => `<figure class="album-masonry-item" data-index="${index}"><img src="${escapeHtml(photo)}" alt="${escapeHtml(`${album.title} · 照片 ${index + 1}`)}" loading="lazy" decoding="async" data-lightbox-src="${escapeHtml(photo)}" data-lightbox-caption="${escapeHtml(`${album.title} · ${index + 1} / ${count}`)}"><figcaption>${index + 1} / ${count}</figcaption></figure>`).join('')}
+        ${album.photos.map((photo, index) => `<figure class="album-masonry-item" data-index="${index}"><img src="${escapeHtml(ossThumb(photo, 720, 78))}" alt="${escapeHtml(`${album.title} · 照片 ${index + 1}`)}" loading="lazy" decoding="async" data-lightbox-src="${escapeHtml(ossThumb(photo, 1800, 85))}" data-lightbox-raw="${escapeHtml(photo)}" data-lightbox-caption="${escapeHtml(`${album.title} · ${index + 1} / ${count}`)}"><figcaption>${index + 1} / ${count}</figcaption></figure>`).join('')}
       </div>
       <p class="album-back-link"><a href="/gallery/">← 返回相册</a></p>`
     const page = {

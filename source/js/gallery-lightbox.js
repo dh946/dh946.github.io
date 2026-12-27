@@ -64,7 +64,7 @@
     const entry = items[current]
     lbImg.src = entry.src
     lbImg.alt = entry.caption || `照片 ${current + 1}`
-    lbRaw.href = entry.src
+    lbRaw.href = entry.raw || entry.src
     lbCounter.textContent = entry.caption || `${current + 1} / ${items.length}`
     overlay.classList.add('is-open')
     document.documentElement.classList.add('album-lb-lock')
@@ -85,6 +85,7 @@
     const imgs = [...gallery.querySelectorAll('img[data-lightbox-src]')]
     items = imgs.map((el, idx) => ({
       src: el.getAttribute('data-lightbox-src') || el.src,
+      raw: el.getAttribute('data-lightbox-raw') || el.getAttribute('data-lightbox-src') || el.src,
       caption: el.getAttribute('data-lightbox-caption') || `${idx + 1} / ${imgs.length}`
     }))
     const clickedIdx = imgs.indexOf(img)

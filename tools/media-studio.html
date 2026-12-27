@@ -1247,7 +1247,8 @@
             <h2>阿里云 OSS 图床配置</h2>
             <div class="muted">配置仅保存在本机 <code>.env.oss.json</code>（已加入 <code>.gitignore</code>，绝不会提交到 GitHub）</div>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="applyCacheBtn" class="btn">为已有素材开启强缓存</button>
             <button id="testOssBtn" class="btn">测试连接</button>
             <button id="saveOssBtn" class="btn primary">保存配置</button>
           </div>
@@ -1359,6 +1360,15 @@
     })
     $('ossBadge').addEventListener('click', () => switchTab('oss'))
 
+    function ossThumb(url, width = 480, quality = 75) {
+      if (typeof url !== 'string') return url
+      if (!/^https:\/\/[^/?#]+\.oss-[^/?#]+\.aliyuncs\.com\//i.test(url)) return url
+      if (!/\.(?:jpe?g|png|webp|bmp)(?:$|[?#])/i.test(url)) return url
+      if (/[?&]x-oss-process=/i.test(url)) return url
+      const sep = url.includes('?') ? '&' : '?'
+      return `${url}${sep}x-oss-process=image/resize,w_${width},m_lfit/quality,q_${quality}/format,webp`
+    }
+
     function copyText(text) {
       navigator.clipboard.writeText(text)
         .then(() => toast('已复制直链到剪贴板', 'ok'))
@@ -1409,6 +1419,22 @@
         toast('阿里云 OSS 配置已保存到本机 .env.oss.json', 'ok')
       } catch (err) {
         toast(err.message, 'err')
+      }
+    })
+
+    $('applyCacheBtn').addEventListener('click', async () => {
+      if (!confirm('将为阿里云 OSS 当前前缀下的所有已有文件批量设置 1 年强缓存（Cache-Control: public, max-age=31536000, immutable），继续吗？')) return
+      const btn = $('applyCacheBtn')
+      btn.disabled = true
+      btn.textContent = '设置中...'
+      try {
+        const res = await api('/api/oss/apply-cache', { method: 'POST' })
+        toast(res.message || '强缓存设置完成', 'ok')
+      } catch (err) {
+        toast(err.message, 'err')
+      } finally {
+        btn.disabled = false
+        btn.textContent = '为已有素材开启强缓存'
       }
     })
 
@@ -1486,7 +1512,7 @@
         card.className = `album-card ${idx === state.selectedAlbumIndex ? 'selected' : ''}`
         const cover = album.cover || album.photos[0] || '/img/avatar.svg'
         card.innerHTML = `
-          <img class="album-cover" src="${escapeAttr(cover)}" alt="${escapeAttr(album.title)}">
+          <img class="album-cover" src="${escapeAttr(ossThumb(cover, 560, 75))}" alt="${escapeAttr(album.title)}" loading="lazy" decoding="async">
           <div class="album-info">
             <h3>${escapeHtml(album.title || '未命名相册')}</h3>
             <div class="album-meta">${escapeHtml(album.date)} · ${album.photos.length} 张照片 · /gallery/${escapeHtml(album.slug)}/</div>
@@ -1523,7 +1549,7 @@
         item.className = 'photo-item'
         item.innerHTML = `
           <div class="photo-thumb-wrap">
-            <img class="photo-thumb" src="${escapeAttr(url)}" alt="照片 ${pIdx + 1}" loading="lazy">
+            <img class="photo-thumb" src="${escapeAttr(ossThumb(url, 480, 75))}" alt="照片 ${pIdx + 1}" loading="lazy" decoding="async">
             ${isCover ? '<span class="cover-tag">封面</span>' : ''}
           </div>
           <div class="photo-actions">
@@ -1719,8 +1745,12 @@
         row.innerHTML = `
           <img src="${escapeAttr(track.cover || '/img/avatar.svg')}" alt="封面">
           <div class="track-info">
-            <div class="name">${escapeHtml(track.title)} ${track.artist ? `<span class="muted">· ${escapeHtml(track.artist)}</span>` : ''}</div>
+            <div class="name">${escapeHtml(track.title)} ${track.artist ? `<span class="muted">· ${escapeHtml(track.artist)}</span>` : ''} ${track.playlist ? `<span class="tag-pill">${escapeHtml(track.playlist)}</span>` : ''}</div>
             <div class="url">${escapeHtml(track.file)}</div>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap;">
+              <input data-field="playlist" value="${escapeAttr(track.playlist || '')}" placeholder="歌单分类（如：流行 / 轻音乐 / 翻唱）" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; width:210px;">
+              <button class="btn sm" data-act="save-meta" type="button">保存分类</button>
+            </div>
           </div>
           <div class="track-actions">
             <button class="btn sm primary" data-act="play">试听</button>
@@ -1730,6 +1760,15 @@
             <button class="btn sm danger" data-act="del">删除</button>
           </div>
         `
+        const plInput = row.querySelector('[data-field="playlist"]')
+        const saveMeta = async () => {
+          track.playlist = plInput.value.trim()
+          try { await persistMusic(`已更新「${track.title}」的歌单分类`) } catch (e) { toast(e.message, 'err') }
+        }
+        row.querySelector('[data-act="save-meta"]').addEventListener('click', saveMeta)
+        plInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); saveMeta() }
+        })
         row.querySelector('[data-act="play"]').addEventListener('click', () => playTrack(track))
         row.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(track.file))
         row.querySelector('[data-act="up"]').addEventListener('click', async () => {
@@ -2599,7 +2638,7 @@
         const card = document.createElement('div')
         card.className = 'asset-card'
         const mediaHtml = item.isImage
-          ? `<img src="${escapeAttr(item.url)}" alt="${escapeAttr(item.name)}" loading="lazy">`
+          ? `<img src="${escapeAttr(ossThumb(item.url, 480, 75))}" alt="${escapeAttr(item.name)}" loading="lazy" decoding="async">`
           : item.isAudio
             ? `<audio controls preload="none" src="${escapeAttr(item.url)}"></audio>`
             : `<span class="muted">${escapeHtml(item.name.split('.').pop() || 'FILE').toUpperCase()}</span>`

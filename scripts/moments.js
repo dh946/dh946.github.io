@@ -5,6 +5,16 @@ const escapeHtml = (value = '') => String(value)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;')
 
+const OSS_HOST_RE = /^https:\/\/[^/?#]+\.oss-[^/?#]+\.aliyuncs\.com\//i
+const RASTER_EXT_RE = /\.(?:jpe?g|png|webp|bmp)(?:$|[?#])/i
+const ossThumb = (url, width = 900, quality = 80) => {
+  if (typeof url !== 'string' || !OSS_HOST_RE.test(url) || !RASTER_EXT_RE.test(url) || /[?&]x-oss-process=/i.test(url)) {
+    return url
+  }
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}x-oss-process=image/resize,w_${width},m_lfit/quality,q_${quality}/format,webp`
+}
+
 hexo.extend.tag.register('moments', function () {
   const entries = hexo.locals.get('data').moments || []
   if (!Array.isArray(entries)) throw new Error('moments.yml must contain a list')
@@ -29,7 +39,7 @@ hexo.extend.tag.register('moments', function () {
       if (!photo || typeof photo.url !== 'string' || !/^(\/(?!\/)|https?:\/\/)/i.test(photo.url)) {
         throw new Error('Dynamic images need a local /img/ path or an HTTP(S) URL')
       }
-      return `<img class="moment-image" src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.alt || '生活照片')}" loading="lazy" decoding="async">`
+      return `<img class="moment-image" src="${escapeHtml(ossThumb(photo.url, 900, 80))}" alt="${escapeHtml(photo.alt || '生活照片')}" loading="lazy" decoding="async">`
     }).join('')}</div>` : ''
     const tags = Array.isArray(entry.tags) && entry.tags.length
       ? `<div class="moment-tags">${entry.tags.map((tag) => `<span>#${escapeHtml(tag)}</span>`).join(' ')}</div>`

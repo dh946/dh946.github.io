@@ -149,9 +149,18 @@ function buildPublicUrl(cfg, endpointHost, objectKey) {
   return `https://${cfg.bucket}.${endpointHost}/${encodedPath}`
 }
 
-function signOssV1({ method, contentType = '', dateGMT, bucket, objectKey = '', accessKeyId, accessKeySecret }) {
+const STRONG_CACHE_CONTROL = 'public, max-age=31536000, immutable'
+
+function signOssV1({ method, contentType = '', dateGMT, bucket, objectKey = '', ossHeaders = {}, accessKeyId, accessKeySecret }) {
   const resource = objectKey ? `/${bucket}/${objectKey}` : `/${bucket}/`
-  const stringToSign = `${method}\n\n${contentType}\n${dateGMT}\n${resource}`
+  const canonEntries = Object.entries(ossHeaders || {})
+    .map(([k, v]) => [k.toLowerCase().trim(), String(v).trim()])
+    .filter(([k]) => k.startsWith('x-oss-'))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  const canonOss = canonEntries.length
+    ? canonEntries.map(([k, v]) => `${k}:${v}\n`).join('')
+    : ''
+  const stringToSign = `${method}\n\n${contentType}\n${dateGMT}\n${canonOss}${resource}`
   const signature = crypto
     .createHmac('sha1', accessKeySecret)
     .update(stringToSign, 'utf8')
@@ -159,7 +168,7 @@ function signOssV1({ method, contentType = '', dateGMT, bucket, objectKey = '', 
   return `OSS ${accessKeyId}:${signature}`
 }
 
-function ossRequest({ method, cfg, objectKey = '', query = '', body = null, contentType = '' }) {
+function ossRequest({ method, cfg, objectKey = '', query = '', body = null, contentType = '', ossHeaders = {}, extraHeaders = {} }) {
   return new Promise((resolve, reject) => {
     if (!cfg.bucket || !cfg.accessKeyId || !cfg.accessKeySecret) {
       return reject(new Error('阿里云 OSS 配置不完整，请先填写 Bucket、Region、AccessKeyId 和 AccessKeySecret'))
@@ -173,6 +182,7 @@ function ossRequest({ method, cfg, objectKey = '', query = '', body = null, cont
       dateGMT,
       bucket: cfg.bucket,
       objectKey,
+      ossHeaders,
       accessKeyId: cfg.accessKeyId,
       accessKeySecret: cfg.accessKeySecret
     })
@@ -183,7 +193,9 @@ function ossRequest({ method, cfg, objectKey = '', query = '', body = null, cont
     const headers = {
       Host: host,
       Date: dateGMT,
-      Authorization: auth
+      Authorization: auth,
+      ...extraHeaders,
+      ...ossHeaders
     }
     if (contentType) headers['Content-Type'] = contentType
     if (body) headers['Content-Length'] = body.length
@@ -1127,6 +1139,50 @@ const server = http.createServer(async (req, res) => {
       })
     }
 
+    if (req.method === 'POST' && pathname === '/api/oss/apply-cache') {
+      const cfg = readOssConfig()
+      const basePrefix = String(cfg.prefix || 'blog').replace(/^\/+|\/+$/g, '')
+      const prefix = basePrefix ? `${basePrefix}/` : ''
+      let token = ''
+      let updated = 0
+      const failed = []
+      do {
+        const page = await listOssObjects({ prefix, continuationToken: token, maxKeys: 100 })
+        for (const item of page.items) {
+          const ext = path.extname(item.key).toLowerCase()
+          const mime = MIME_TYPES[ext] || 'application/octet-stream'
+          const copySource = `/${cfg.bucket}/${item.key.split('/').map(encodeURIComponent).join('/')}`
+          try {
+            await ossRequest({
+              method: 'PUT',
+              cfg,
+              objectKey: item.key,
+              contentType: mime,
+              ossHeaders: {
+                'x-oss-copy-source': copySource,
+                'x-oss-metadata-directive': 'REPLACE'
+              },
+              extraHeaders: {
+                'Cache-Control': STRONG_CACHE_CONTROL
+              }
+            })
+            updated++
+          } catch (err) {
+            failed.push(`${item.key}: ${err.message}`)
+          }
+        }
+        token = page.isTruncated ? (page.nextToken || '') : ''
+      } while (token)
+      return sendJson(res, 200, {
+        ok: true,
+        updated,
+        failed,
+        message: failed.length
+          ? `已为 ${updated} 个文件设置强缓存，${failed.length} 个失败`
+          : `已成功为全部 ${updated} 个已有文件设置 1 年强缓存！`
+      })
+    }
+
     if (req.method === 'POST' && pathname === '/api/upload') {
       const cfg = readOssConfig()
       const rawName = decodeURIComponent(req.headers['x-file-name'] || 'upload.bin')
@@ -1144,7 +1200,10 @@ const server = http.createServer(async (req, res) => {
         cfg,
         objectKey,
         body,
-        contentType
+        contentType,
+        extraHeaders: {
+          'Cache-Control': STRONG_CACHE_CONTROL
+        }
       })
       const url = buildPublicUrl(cfg, result.endpointHost, objectKey)
       return sendJson(res, 200, {
