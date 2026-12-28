@@ -1,10 +1,32 @@
-- title: 海边散步的一天
+- title: 烟酒僧回忆
+  slug: album-my7b5t2u
+  date: "2026-12-28"
+  cover: https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212710569.png
+  photos:
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212710569.png
+- title: 大学生活
+  slug: album-my7arayl
+  date: "2026-12-28"
+  cover: https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211417904.jpg
+  photos:
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211417904.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211457301.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211544349.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211627442.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134710.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134740.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134759.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134776.jpeg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134783.jpeg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134780.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134785.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212134793.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212403100.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228212424945.jpg
+- title: 高中记忆
   slug: demo-album
   date: "2026-10-07"
-  description: 2026 年秋，在海边散步时留下的几张照片。你可以在手机后台新建相册，并一次选择多张照片。
-  cover: https://picture946.oss-cn-beijing.aliyuncs.com/blog/albums/2026/12/20261207-1796656102991-324e7311.jpg
+  cover: https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228210142846.jpg
   photos:
-    - /img/demo-album/coast.svg
-    - /img/demo-album/cafe.svg
-    - /img/demo-album/shore.svg
-    - https://picture946.oss-cn-beijing.aliyuncs.com/blog/albums/2026/12/20261207-1796656102991-324e7311.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228210142846.jpg
+    - https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/28/20261228211203808.jpg
