@@ -1,3 +1,11 @@
+- date: "2026-12-30T22:00:00+08:00"
+  text: |-
+    看看这是谁？
+  images:
+    - url: https://picture946.oss-cn-beijing.aliyuncs.com/2026/12/30/20261230220709043.jpg
+      alt: 老照片
+  tags:
+    - 生活
 - date: "2026-12-28T21:02:00+08:00"
   text: |-
     卷是态度，不是结果。
