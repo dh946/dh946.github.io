@@ -467,7 +467,20 @@ html.album-lb-lock body { overflow: hidden !important; }
 .blog-player-controls button:hover,
 .blog-player-list button:hover { background: rgba(180, 95, 72, .12); }
 .blog-player-controls .blog-player-toggle { min-width: 34px; min-height: 34px; background: var(--blog-accent); color: #fff; font-size: .95rem; }
-.blog-player-controls .blog-player-minimize { color: #82766d; font-size: .9rem; }
+.blog-player-controls .blog-player-minimize {
+  margin-left: .2rem;
+  min-width: 28px;
+  min-height: 28px;
+  background: rgba(83, 65, 53, .1);
+  color: #4f433b;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.blog-player-controls .blog-player-minimize:hover {
+  background: rgba(180, 95, 72, .18);
+  color: var(--blog-accent);
+}
 .blog-player-controls button:disabled { cursor: default; opacity: .45; }
 
 .blog-player-lyric {
@@ -529,6 +542,7 @@ html.album-lb-lock body { overflow: hidden !important; }
 [data-theme="dark"] .blog-player-fab { background: rgba(35, 35, 38, .96); color: #eee; border-color: rgba(255, 255, 255, .14); }
 [data-theme="dark"] .blog-player-title { color: #f1eee9; }
 [data-theme="dark"] .blog-player-lyric { color: #e2957e; }
+[data-theme="dark"] .blog-player-controls .blog-player-minimize { background: rgba(255, 255, 255, .14); color: #f1eee9; }
 
 html.is-site-locked,
 html.is-site-locked body {

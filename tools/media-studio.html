@@ -994,8 +994,8 @@
         </div>
         <div class="form-grid">
           <div class="field">
-            <label for="trackTitle">曲目名称</label>
-            <input id="trackTitle" placeholder="选择音频后会自动填充文件名">
+            <label for="trackTitle">曲目名称（多选时自动用文件名）</label>
+            <input id="trackTitle" placeholder="单文件可自定义；多选时自动使用各自文件名">
           </div>
           <div class="field">
             <label for="trackArtist">作者 / 演唱者（可选）</label>
@@ -1003,11 +1003,14 @@
           </div>
           <div class="field">
             <label for="trackPlaylist">歌单分类（可选）</label>
-            <input id="trackPlaylist" placeholder="例如：流行 / 轻音乐 / 翻唱">
+            <select id="trackPlaylist">
+              <option value="">（未分类）</option>
+              <option value="__NEW__">＋ 新建分类…</option>
+            </select>
           </div>
           <div class="field">
-            <label for="trackAudioFile">音频文件（上传到 OSS）</label>
-            <input id="trackAudioFile" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac">
+            <label for="trackAudioFile">音频文件（可多选，上传到 OSS）</label>
+            <input id="trackAudioFile" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac" multiple>
           </div>
           <div class="field">
             <label for="trackCoverFile">封面图片（可选，上传到 OSS）</label>
@@ -1024,7 +1027,10 @@
         <div class="inline-row">
           <input id="manualTrackTitle" placeholder="曲目名称">
           <input id="manualTrackArtist" placeholder="作者（可选）">
-          <input id="manualTrackPlaylist" placeholder="歌单分类（可选）">
+          <select id="manualTrackPlaylist" style="min-width:140px;">
+            <option value="">（未分类）</option>
+            <option value="__NEW__">＋ 新建分类…</option>
+          </select>
           <input id="manualTrackUrl" placeholder="音频直链（https://... 或 /music/...）">
           <button id="addManualTrackBtn" class="btn">加入歌单</button>
         </div>
@@ -1727,11 +1733,97 @@
       audio.play().catch(() => {})
     }
 
+    const extraMusicPlaylists = new Set()
+    const NEW_PLAYLIST_VALUE = '__NEW__'
+
+    function getMusicPlaylists() {
+      const seen = new Set()
+      const list = []
+      const add = (name) => {
+        const cleaned = String(name || '').trim()
+        if (!cleaned || seen.has(cleaned)) return
+        seen.add(cleaned)
+        list.push(cleaned)
+      }
+      state.music.tracks.forEach((t) => add(t.playlist))
+      extraMusicPlaylists.forEach((name) => add(name))
+      return list
+    }
+
+    function fillPlaylistSelect(selectEl, selectedValue) {
+      if (!selectEl) return
+      const playlists = getMusicPlaylists()
+      const current = String(selectedValue || '').trim()
+      if (current && !playlists.includes(current)) {
+        playlists.push(current)
+      }
+      selectEl.innerHTML = ''
+      const emptyOpt = document.createElement('option')
+      emptyOpt.value = ''
+      emptyOpt.textContent = '（未分类）'
+      selectEl.appendChild(emptyOpt)
+      playlists.forEach((name) => {
+        const opt = document.createElement('option')
+        opt.value = name
+        opt.textContent = name
+        selectEl.appendChild(opt)
+      })
+      const newOpt = document.createElement('option')
+      newOpt.value = NEW_PLAYLIST_VALUE
+      newOpt.textContent = '＋ 新建分类…'
+      selectEl.appendChild(newOpt)
+      selectEl.value = current
+    }
+
+    function syncMusicPlaylistSelects() {
+      const uploadSel = $('trackPlaylist')
+      const manualSel = $('manualTrackPlaylist')
+      if (uploadSel && uploadSel.value !== NEW_PLAYLIST_VALUE) {
+        fillPlaylistSelect(uploadSel, uploadSel.value)
+      }
+      if (manualSel && manualSel.value !== NEW_PLAYLIST_VALUE) {
+        fillPlaylistSelect(manualSel, manualSel.value)
+      }
+    }
+
+    function promptNewPlaylistName(prevValue, selectEl) {
+      const raw = prompt('请输入新的歌单分类名称：')
+      const name = raw ? raw.trim() : ''
+      if (!name) {
+        if (selectEl) selectEl.value = prevValue || ''
+        return null
+      }
+      extraMusicPlaylists.add(name)
+      syncMusicPlaylistSelects()
+      if (selectEl) fillPlaylistSelect(selectEl, name)
+      return name
+    }
+
+    function bindCreatePlaylistOption(selectEl) {
+      if (!selectEl) return
+      let lastValue = selectEl.value || ''
+      selectEl.addEventListener('focus', () => {
+        if (selectEl.value !== NEW_PLAYLIST_VALUE) lastValue = selectEl.value || ''
+      })
+      selectEl.addEventListener('change', () => {
+        if (selectEl.value === NEW_PLAYLIST_VALUE) {
+          const created = promptNewPlaylistName(lastValue, selectEl)
+          if (created) lastValue = created
+        } else {
+          lastValue = selectEl.value || ''
+        }
+      })
+    }
+
+    bindCreatePlaylistOption($('trackPlaylist'))
+    bindCreatePlaylistOption($('manualTrackPlaylist'))
+
     function renderMusic() {
       $('musicEnabled').checked = state.music.enabled !== false
       $('musicAutoplay').checked = state.music.autoplay === true
       $('musicLoop').value = state.music.loop || 'all'
       $('trackCount').textContent = String(state.music.tracks.length)
+      syncMusicPlaylistSelects()
 
       const list = $('trackList')
       list.innerHTML = ''
@@ -1748,8 +1840,8 @@
             <div class="name">${escapeHtml(track.title)} ${track.artist ? `<span class="muted">· ${escapeHtml(track.artist)}</span>` : ''} ${track.playlist ? `<span class="tag-pill">${escapeHtml(track.playlist)}</span>` : ''}</div>
             <div class="url">${escapeHtml(track.file)}</div>
             <div style="display:flex; gap:6px; align-items:center; margin-top:6px; flex-wrap:wrap;">
-              <input data-field="playlist" value="${escapeAttr(track.playlist || '')}" placeholder="歌单分类（如：流行 / 轻音乐 / 翻唱）" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; width:210px;">
-              <button class="btn sm" data-act="save-meta" type="button">保存分类</button>
+              <label style="font-size:12px; color:var(--muted);">分类</label>
+              <select data-field="playlist" style="padding:4px 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; min-width:140px;"></select>
             </div>
           </div>
           <div class="track-actions">
@@ -1760,14 +1852,25 @@
             <button class="btn sm danger" data-act="del">删除</button>
           </div>
         `
-        const plInput = row.querySelector('[data-field="playlist"]')
-        const saveMeta = async () => {
-          track.playlist = plInput.value.trim()
-          try { await persistMusic(`已更新「${track.title}」的歌单分类`) } catch (e) { toast(e.message, 'err') }
-        }
-        row.querySelector('[data-act="save-meta"]').addEventListener('click', saveMeta)
-        plInput.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') { e.preventDefault(); saveMeta() }
+        const plSelect = row.querySelector('[data-field="playlist"]')
+        fillPlaylistSelect(plSelect, track.playlist || '')
+        plSelect.addEventListener('change', async () => {
+          const prev = track.playlist || ''
+          let next = plSelect.value
+          if (next === NEW_PLAYLIST_VALUE) {
+            const created = promptNewPlaylistName(prev, plSelect)
+            if (!created) return
+            next = created
+          }
+          if (next === prev) return
+          track.playlist = next
+          try {
+            await persistMusic(next ? `已将「${track.title}」设为「${next}」` : `已清除「${track.title}」的分类`)
+          } catch (e) {
+            track.playlist = prev
+            plSelect.value = prev
+            toast(e.message, 'err')
+          }
         })
         row.querySelector('[data-act="play"]').addEventListener('click', () => playTrack(track))
         row.querySelector('[data-act="copy"]').addEventListener('click', () => copyText(track.file))
@@ -1802,40 +1905,78 @@
     })
 
     $('trackAudioFile').addEventListener('change', (e) => {
-      const f = e.target.files[0]
-      if (f && !$('trackTitle').value.trim()) {
-        $('trackTitle').value = f.name.replace(/\.[^.]+$/, '')
+      const files = Array.from(e.target.files || [])
+      const progress = $('musicUploadProgress')
+      if (files.length === 1) {
+        progress.textContent = ''
+        if (!$('trackTitle').value.trim()) {
+          $('trackTitle').value = files[0].name.replace(/\.[^.]+$/, '')
+        }
+      } else if (files.length > 1) {
+        $('trackTitle').value = ''
+        progress.textContent = `已选择 ${files.length} 个音频文件，上传时将自动使用各自文件名并统一套用当前作者/分类/封面`
+      } else {
+        progress.textContent = ''
       }
     })
 
     $('uploadTrackBtn').addEventListener('click', async () => {
-      const audioFile = $('trackAudioFile').files[0]
+      const audioFiles = Array.from($('trackAudioFile').files || [])
       const coverFile = $('trackCoverFile').files[0]
-      const title = $('trackTitle').value.trim()
+      const inputTitle = $('trackTitle').value.trim()
       const artist = $('trackArtist').value.trim()
-      const playlist = $('trackPlaylist').value.trim()
-      if (!audioFile) return toast('请先选择一个音频文件', 'err')
-      if (!title) return toast('请填写曲目名称', 'err')
+      const rawPlaylist = $('trackPlaylist').value.trim()
+      const playlist = rawPlaylist === NEW_PLAYLIST_VALUE ? '' : rawPlaylist
+      if (!audioFiles.length) return toast('请先选择至少一个音频文件', 'err')
+      if (audioFiles.length === 1 && !inputTitle) {
+        return toast('请填写曲目名称', 'err')
+      }
 
       const btn = $('uploadTrackBtn')
       const progress = $('musicUploadProgress')
       btn.disabled = true
+      const added = []
+      const failed = []
       try {
-        progress.textContent = `正在上传音频：${audioFile.name}...`
-        const audioRes = await uploadFileToOss(audioFile, 'music')
         let coverUrl = ''
         if (coverFile) {
           progress.textContent = `正在上传封面：${coverFile.name}...`
           const coverRes = await uploadFileToOss(coverFile, 'cover')
           coverUrl = coverRes.url
         }
-        state.music.tracks.push({ title, artist, playlist, file: audioRes.url, cover: coverUrl })
-        await persistMusic(`曲目「${title}」已上传并加入歌单`)
-        $('trackTitle').value = ''
-        $('trackArtist').value = ''
-        $('trackPlaylist').value = ''
-        $('trackAudioFile').value = ''
-        $('trackCoverFile').value = ''
+        for (let i = 0; i < audioFiles.length; i++) {
+          const audioFile = audioFiles[i]
+          const title = audioFiles.length === 1
+            ? inputTitle
+            : audioFile.name.replace(/\.[^.]+$/, '')
+          progress.textContent = audioFiles.length === 1
+            ? `正在上传音频：${audioFile.name}...`
+            : `正在上传 (${i + 1}/${audioFiles.length})：${audioFile.name}...`
+          try {
+            const audioRes = await uploadFileToOss(audioFile, 'music')
+            const track = { title, artist, playlist, file: audioRes.url, cover: coverUrl }
+            state.music.tracks.push(track)
+            added.push(track)
+          } catch (err) {
+            failed.push(`${audioFile.name}（${err.message}）`)
+          }
+        }
+        if (added.length) {
+          const msg = audioFiles.length === 1
+            ? `曲目「${added[0].title}」已上传并加入歌单`
+            : `已批量上传并加入 ${added.length} 首曲目${failed.length ? `，失败 ${failed.length} 首` : ''}`
+          await persistMusic(msg)
+          $('trackTitle').value = ''
+          $('trackArtist').value = ''
+          $('trackAudioFile').value = ''
+          $('trackCoverFile').value = ''
+          if (audioFiles.length === 1) {
+            $('trackPlaylist').value = ''
+          }
+        }
+        if (failed.length) {
+          toast(`以下文件上传失败：${failed.join('；')}`, 'err')
+        }
       } catch (err) {
         toast(err.message, 'err')
       } finally {

@@ -31,9 +31,7 @@ subtitle:
   source: false
   sub:
     - 把日常写下来，让生活留下回声。
-social:
-  fab fa-github: https://github.com/dh946 || GitHub || '#24292e'
-  fas fa-envelope: mailto:liuhui946@qq.com || Email || '#4a7dbe'
+social: null
 readmode: true
 math:
   use: mathjax

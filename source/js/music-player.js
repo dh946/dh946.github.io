@@ -37,7 +37,7 @@
         <button type="button" data-action="previous" aria-label="上一首" title="上一首">◀</button>
         <button type="button" class="blog-player-toggle" data-action="toggle" aria-label="播放" title="播放">▶</button>
         <button type="button" data-action="next" aria-label="下一首" title="下一首">▶▶</button>
-        <button type="button" class="blog-player-minimize" data-action="collapse" aria-label="收起播放器" title="收起为悬浮球">—</button>
+        <button type="button" class="blog-player-minimize" data-action="collapse" aria-label="收起播放器" title="收起播放器">×</button>
       </div>
     </div>
     <div class="blog-player-lyric" hidden aria-live="polite"></div>
@@ -51,7 +51,7 @@
       <div class="blog-player-playlists" hidden></div>
       <ul></ul>
     </details>
-    <audio preload="metadata" playsinline></audio>`
+    <audio preload="none" playsinline></audio>`
   root.append(fab, card)
 
   const mainRow = card.querySelector('.blog-player-main')
@@ -76,14 +76,58 @@
   let activeLyricIndex = -1
   let lyricRequestId = 0
 
+  const AUTO_COLLAPSE_MS = 6000
+  let autoCollapseTimer = null
+  let isHoveringCard = false
+
+  const clearAutoCollapse = () => {
+    if (autoCollapseTimer) {
+      window.clearTimeout(autoCollapseTimer)
+      autoCollapseTimer = null
+    }
+  }
+
+  const scheduleAutoCollapse = () => {
+    clearAutoCollapse()
+    if (root.classList.contains('is-collapsed') || isHoveringCard || list.open) return
+    autoCollapseTimer = window.setTimeout(() => {
+      if (!isHoveringCard && !list.open) {
+        setCollapsed(true)
+      }
+    }, AUTO_COLLAPSE_MS)
+  }
+
   const setCollapsed = collapsed => {
     root.classList.toggle('is-collapsed', collapsed)
     fab.setAttribute('aria-expanded', String(!collapsed))
     try { window.localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0') } catch {}
+    if (collapsed) clearAutoCollapse()
+    else scheduleAutoCollapse()
   }
 
   fab.addEventListener('click', () => setCollapsed(false))
   card.querySelector('[data-action="collapse"]').addEventListener('click', () => setCollapsed(true))
+  card.addEventListener('mouseenter', () => { isHoveringCard = true; clearAutoCollapse() })
+  card.addEventListener('mouseleave', () => { isHoveringCard = false; scheduleAutoCollapse() })
+  ;['pointerdown', 'click', 'input', 'change', 'keydown'].forEach(evt => {
+    card.addEventListener(evt, () => {
+      if (!root.classList.contains('is-collapsed')) scheduleAutoCollapse()
+    })
+  })
+  list.addEventListener('toggle', () => {
+    if (list.open) clearAutoCollapse()
+    else scheduleAutoCollapse()
+  })
+  document.addEventListener('click', event => {
+    if (!root.classList.contains('is-collapsed') && !root.contains(event.target)) {
+      setCollapsed(true)
+    }
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !root.classList.contains('is-collapsed')) {
+      setCollapsed(true)
+    }
+  })
   setCollapsed(readCollapsedPref())
 
   const formatTime = seconds => {
@@ -164,7 +208,6 @@
     if (!tracks.length) return
     active = (index + tracks.length) % tracks.length
     const track = tracks[active]
-    audio.src = track.file
     title.textContent = track.title
     status.textContent = track.artist || '自定义歌单'
     if (track.cover) {
@@ -187,12 +230,19 @@
       button.setAttribute('aria-current', String(Number(button.dataset.trackIndex) === active))
     })
     if (play) {
+      if (audio.getAttribute('src') !== track.file) {
+        audio.src = track.file
+      }
       const attempt = audio.play()
       if (attempt && typeof attempt.catch === 'function') {
         attempt.catch(() => { status.textContent = '自动播放受浏览器限制，请点播放' })
       }
     } else {
-      audio.load()
+      audio.pause()
+      audio.removeAttribute('src')
+      currentTime.textContent = '0:00'
+      duration.textContent = '0:00'
+      seek.value = '0'
       setPlaying(false)
     }
   }
@@ -275,7 +325,7 @@
   card.querySelector('[data-action="next"]').addEventListener('click', () => stepTrack(1))
   toggle.addEventListener('click', () => {
     if (audio.paused) {
-      if (active < 0) selectTrack(0, true)
+      if (active < 0 || !audio.getAttribute('src')) selectTrack(active < 0 ? 0 : active, true)
       else audio.play().catch(() => { status.textContent = '请再次点击播放，浏览器限制了自动播放' })
     } else {
       audio.pause()
@@ -308,8 +358,5 @@
     if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value) / 1000 * audio.duration
   })
 
-  selectTrack(0, false)
-  if (config.autoplay) {
-    audio.play().catch(() => { status.textContent = '自动播放受浏览器限制，请点播放' })
-  }
+  selectTrack(0, Boolean(config.autoplay))
 })()
